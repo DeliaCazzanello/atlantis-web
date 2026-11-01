@@ -1,0 +1,62 @@
+{
+  "package.json": {
+    "mtime": 1793493618.7047267,
+    "seen": 1793536222.6952786,
+    "ast_hash": "ec46261041b83dd37da0f2c256276055",
+    "semantic_hash": "ec46261041b83dd37da0f2c256276055"
+  },
+  "public/manifest.json": {
+    "mtime": 1793491796.7338555,
+    "seen": 1793536222.6952953,
+    "ast_hash": "d9d975cebe2ec20b6c652e1e4c12ccf0",
+    "semantic_hash": "d9d975cebe2ec20b6c652e1e4c12ccf0"
+  },
+  "src/App.js": {
+    "mtime": 1793495531.068959,
+    "seen": 1793536222.6953034,
+    "ast_hash": "5772b631f53b7ac55f553563234b6845",
+    "semantic_hash": "5772b631f53b7ac55f553563234b6845"
+  },
+  "src/index.js": {
+    "mtime": 1793495466.8432426,
+    "seen": 1793536222.6953087,
+    "ast_hash": "39f4e5520063cfa23b5cf7e6ee15d1df",
+    "semantic_hash": "39f4e5520063cfa23b5cf7e6ee15d1df"
+  },
+  "src/supabase/client.js": {
+    "mtime": 1793495792.2598999,
+    "seen": 1793536222.6953137,
+    "ast_hash": "2d922bf43b3db5d7642e51567224fbed",
+    "semantic_hash": "2d922bf43b3db5d7642e51567224fbed"
+  },
+  "README.md": {
+    "mtime": 1793491797.486641,
+    "seen": 1793536222.6953177,
+    "ast_hash": "33822368bfb3ad3de6fceb9cd76aa0dd",
+    "semantic_hash": "33822368bfb3ad3de6fceb9cd76aa0dd"
+  },
+  "public/index.html": {
+    "mtime": 1793491789.1682565,
+    "seen": 1793536222.695322,
+    "ast_hash": "ef8a02db437c74f2ecb0d88becc4b9d4",
+    "semantic_hash": "ef8a02db437c74f2ecb0d88becc4b9d4"
+  },
+  "public/robots.txt": {
+    "mtime": 1793491799.0493093,
+    "seen": 1793536222.6953256,
+    "ast_hash": "fa1ded1ed7c11438a9b0385b1e112850",
+    "semantic_hash": "fa1ded1ed7c11438a9b0385b1e112850"
+  },
+  "public/logo192.png": {
+    "mtime": 1793491797.8485074,
+    "seen": 1793536222.6953292,
+    "ast_hash": "33dbdd0177549353eeeb785d02c294af",
+    "semantic_hash": "33dbdd0177549353eeeb785d02c294af"
+  },
+  "public/logo512.png": {
+    "mtime": 1793491798.3544896,
+    "seen": 1793536222.6953335,
+    "ast_hash": "917515db74ea8d1aee6a246cfbcc0b45",
+    "semantic_hash": "917515db74ea8d1aee6a246cfbcc0b45"
+  }
+}

@@ -1,0 +1,20 @@
+.c-search-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 32px;
+  padding: 16px 20px;
+}
+
+.c-search-row__date {
+  margin: 0;
+  min-width: 80px;
+  font-size: 11px;
+  color: var(--color-muted);
+  line-height: 1.5;
+}
+
+.c-search-row .o-chip-group {
+  flex: 1;
+  justify-content: space-between;
+}

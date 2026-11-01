@@ -1,0 +1,28 @@
+.c-profile {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 28px;
+  margin-top: 20px;
+}
+
+.c-profile__main {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.c-profile__main > .o-chip-group {
+  justify-content: space-around;
+}
+
+.c-profile__hint {
+  margin: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 860px) {
+  .c-profile {
+    grid-template-columns: 1fr;
+  }
+}

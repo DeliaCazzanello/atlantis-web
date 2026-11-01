@@ -1,0 +1,22 @@
+.c-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  margin: 18px 0 16px;
+}
+
+.c-filters .o-field {
+  width: 150px;
+}
+
+.c-filters .c-filters__search {
+  width: 280px;
+}
+
+@media (max-width: 560px) {
+  .c-filters .o-field,
+  .c-filters .c-filters__search {
+    width: 100%;
+  }
+}

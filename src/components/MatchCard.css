@@ -1,0 +1,64 @@
+.c-match-card {
+  display: grid;
+  grid-template-columns: 120px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  padding: 12px;
+}
+
+.c-match-card p,
+.c-match-card h3 {
+  margin: 0;
+}
+
+.c-match-card__img {
+  width: 120px;
+  height: 84px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+}
+
+.c-match-card__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+}
+
+.c-match-card__title {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.c-match-card__matches {
+  padding-top: 8px;
+}
+
+.c-match-card__aside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-right: 8px;
+}
+
+.c-match-card__aside .o-link {
+  font-size: 10px;
+}
+
+@media (max-width: 640px) {
+  .c-match-card {
+    grid-template-columns: 96px 1fr;
+  }
+
+  .c-match-card__img {
+    width: 96px;
+    height: 72px;
+  }
+
+  .c-match-card__aside {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+}

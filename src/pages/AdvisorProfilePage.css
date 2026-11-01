@@ -1,0 +1,19 @@
+.c-advisor-page__back {
+  color: var(--color-navy);
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.c-advisor-page__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.c-advisor-page__grid {
+  margin-top: 18px;
+}

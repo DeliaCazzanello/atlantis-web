@@ -1,0 +1,71 @@
+.c-prospect-row {
+  display: grid;
+  grid-template-columns: minmax(220px, 2fr) 1fr 1.4fr 1fr auto;
+  align-items: center;
+  gap: 24px;
+  padding: 20px 28px;
+}
+
+.c-prospect-row p,
+.c-prospect-row h2 {
+  margin: 0;
+}
+
+.c-prospect-row__person {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.c-prospect-row__name {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.c-prospect-row__meta {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.c-prospect-row__score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.c-prospect-row__points {
+  font-family: var(--font-display);
+  font-size: 44px;
+  line-height: 1;
+}
+
+.c-prospect-row__score--success { color: var(--color-success); }
+.c-prospect-row__score--warning { color: var(--color-warning); }
+.c-prospect-row__score--danger { color: var(--color-danger); }
+
+.c-prospect-row__saved {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 500;
+}
+
+.c-prospect-row__saved-icon {
+  color: var(--color-lime);
+}
+
+@media (max-width: 860px) {
+  .c-prospect-row {
+    grid-template-columns: 1fr auto;
+    padding: 16px;
+  }
+
+  .c-prospect-row__person,
+  .c-prospect-row .o-chip-group {
+    grid-column: 1 / -1;
+  }
+}

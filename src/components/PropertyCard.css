@@ -1,0 +1,94 @@
+.c-property-card {
+  overflow: hidden;
+}
+
+.c-property-card p {
+  margin: 0;
+}
+
+.c-property-card__media {
+  position: relative;
+  aspect-ratio: 16 / 9;
+}
+
+.c-property-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.c-property-card__tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  border-radius: var(--radius-sm);
+  text-transform: none;
+}
+
+.c-property-card__action {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+}
+
+.c-property-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px 14px;
+}
+
+.c-property-card__head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.c-property-card__price {
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.c-property-card__per {
+  margin-left: 2px;
+  font-size: 10px;
+  font-weight: 500;
+  color: var(--color-muted);
+}
+
+.c-property-card__type {
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.c-property-card__location {
+  padding-top: 4px;
+  font-size: 11px;
+}
+
+.c-property-card__stats {
+  display: flex;
+  justify-content: space-between;
+  margin: 8px 0 0;
+  padding: 8px 0 0;
+  border-top: 1px solid var(--color-border);
+  list-style: none;
+  font-size: 11px;
+}
+
+.c-property-card__contact {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-top: 1px solid var(--color-border);
+}
+
+.c-property-card__contact-name {
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.c-property-card__contact-phone {
+  font-size: 10px;
+}

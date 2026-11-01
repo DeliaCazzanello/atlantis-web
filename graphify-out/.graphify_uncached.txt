@@ -1,5 +1,0 @@
-C:\Users\Win11\Desktop\atlantis-web\README.md
-C:\Users\Win11\Desktop\atlantis-web\public\index.html
-C:\Users\Win11\Desktop\atlantis-web\public\robots.txt
-C:\Users\Win11\Desktop\atlantis-web\public\logo192.png
-C:\Users\Win11\Desktop\atlantis-web\public\logo512.png
