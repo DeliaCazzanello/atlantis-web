@@ -1,4 +1,6 @@
 .c-prospect-card {
+  position: sticky;
+  top: 80px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -13,25 +15,41 @@
   align-self: stretch;
 }
 
+.c-prospect-card__avatar {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
 .c-prospect-card__name {
   margin: 4px 0 0;
-  font-size: 15px;
-  font-weight: 700;
+  font-size: var(--fs-lg);
+  font-weight: 600;
 }
 
 .c-prospect-card__contact {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 8px;
+  align-self: stretch;
   margin: 20px 0 0;
-  padding: 0;
+  padding: 14px 0 0;
+  border-top: 0.5px solid var(--color-line);
   list-style: none;
-  font-size: 11px;
   color: var(--color-muted);
+  font-weight: 500;
+  word-break: break-word;
 }
 
 .c-prospect-card__label {
   margin: 20px 0 8px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .c-prospect-card {
+    position: static;
+  }
 }

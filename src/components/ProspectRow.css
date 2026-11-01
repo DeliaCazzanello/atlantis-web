@@ -1,9 +1,10 @@
 .c-prospect-row {
+  cursor: pointer;
   display: grid;
-  grid-template-columns: minmax(220px, 2fr) 1fr 1.4fr 1fr auto;
+  grid-template-columns: minmax(240px, 2fr) 0.8fr 1.4fr 1fr auto;
   align-items: center;
   gap: 24px;
-  padding: 20px 28px;
+  padding: 16px 24px;
 }
 
 .c-prospect-row p,
@@ -14,31 +15,40 @@
 .c-prospect-row__person {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
+}
+
+.c-prospect-row__avatar {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  object-fit: cover;
 }
 
 .c-prospect-row__name {
-  font-size: 13px;
-  font-weight: 700;
+  font-size: var(--fs-lg);
+  font-weight: 600;
 }
 
 .c-prospect-row__meta {
-  font-size: 11px;
-  line-height: 1.5;
+  color: var(--color-muted);
+  font-weight: 500;
 }
 
 .c-prospect-row__score {
   display: flex;
   flex-direction: column;
   align-items: center;
-  font-size: 12px;
+  font-size: var(--fs-base);
   font-weight: 600;
 }
 
 .c-prospect-row__points {
   font-family: var(--font-display);
-  font-size: 44px;
-  line-height: 1;
+  font-size: var(--fs-h1);
+  font-weight: 400;
+  line-height: 1.2;
 }
 
 .c-prospect-row__score--success { color: var(--color-success); }
@@ -49,13 +59,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 4px;
-  font-size: 11px;
-  font-weight: 500;
-}
-
-.c-prospect-row__saved-icon {
-  color: var(--color-lime);
+  gap: 6px;
+  font-weight: 600;
 }
 
 @media (max-width: 860px) {

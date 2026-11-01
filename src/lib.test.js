@@ -1,14 +1,7 @@
 import fs from 'fs';
 import path from 'path';
-import { filterProspects, scoreLevel, formatPrice } from './lib';
-import { login } from './services/auth';
+import { filterProperties, filterProspects, scoreLevel, formatPrice } from './lib';
 import { getProspects, getProspectProfile } from './services/prospects';
-
-test('cada credencial falsa entra con su rol', async () => {
-  expect((await login('asesor@atlantis.com', 'asesor123')).role).toBe('asesor');
-  expect((await login(' Cliente@Atlantis.com ', 'cliente123')).role).toBe('cliente');
-  expect(await login('asesor@atlantis.com', 'cliente123')).toBeNull();
-});
 
 test('filtra prospectos por nombre, nivel y orden', async () => {
   const all = await getProspects();
@@ -20,6 +13,18 @@ test('filtra prospectos por nombre, nivel y orden', async () => {
 test('el perfil trae los inmuebles guardados resueltos', async () => {
   expect((await getProspectProfile('jennifer-bloom')).savedProperties).toHaveLength(7);
   expect(await getProspectProfile('no-existe')).toBeNull();
+});
+
+test('filtra inmuebles: vacío no filtra, habitaciones mínimas y presupuesto por operación', () => {
+  const list = [
+    { type: 'Casa', zone: 'Alta Vista', rooms: 4, baths: 3, prices: { venta: 100000 } },
+    { type: 'Apartamento', zone: 'Castillito', rooms: 2, baths: 1, prices: { alquiler: 500, venta: 90000 } },
+  ];
+  expect(filterProperties(list, {})).toHaveLength(2);
+  expect(filterProperties(list, { tipo: 'Casa', zona: 'Alta Vista' })).toEqual([list[0]]);
+  expect(filterProperties(list, { hab: '3' })).toEqual([list[0]]);
+  expect(filterProperties(list, { max: '1000' })).toEqual([list[1]]);
+  expect(filterProperties(list, { min: '95000', max: '200000' })).toEqual([list[0]]);
 });
 
 test('niveles y precios', () => {

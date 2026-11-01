@@ -15,11 +15,11 @@ export default function ProspectsPage() {
   const state = useAsync(getProspects, []);
 
   return (
-    <>
+    <div className="o-container o-page">
       <h1 className="o-title">Prospectos Priorizados</h1>
 
       <div className="c-filters">
-        <div className="o-field c-filters__search">
+        <div className="o-field o-field--filter c-filters__search">
           <label className="o-field__label" htmlFor="prospect-search">Buscar Prospecto</label>
           <div className="o-field__control">
             <input
@@ -30,11 +30,12 @@ export default function ProspectsPage() {
               value={query}
               onChange={(e) => setQuery(e.target.value)}
             />
-            <span className="o-field__icon"><Icon name="search" size={14} /></span>
+            <span className="o-field__icon"><Icon name="search" size={18} /></span>
           </div>
         </div>
         <SelectField
           id="prospect-level"
+          className="o-field--filter"
           label="Nivel de Interés"
           value={level}
           onChange={setLevel}
@@ -42,6 +43,7 @@ export default function ProspectsPage() {
         />
         <SelectField
           id="prospect-order"
+          className="o-field--filter"
           label="Orden"
           value={order}
           onChange={setOrder}
@@ -60,6 +62,6 @@ export default function ProspectsPage() {
           );
         }}
       </AsyncView>
-    </>
+    </div>
   );
 }

@@ -1,19 +1,22 @@
 import { Link } from 'react-router-dom';
-import Icon from './Icon';
+import useCardLink from '../hooks/useCardLink';
 import { scoreLevel } from '../lib';
 import './ProspectRow.css';
 
+// Toda la tarjeta y "Ver más" abren el perfil del prospecto.
 export default function ProspectRow({ prospect }) {
+  const linkTo = `/prospectos/${prospect.id}`;
+  const { state, onClick } = useCardLink(linkTo);
   const level = scoreLevel(prospect.score);
   const { type, rooms, zone, baths } = prospect.preferences;
   return (
-    <article className="o-card c-prospect-row">
+    <article className="o-card o-card--interactive c-prospect-row" onClick={onClick}>
       <div className="c-prospect-row__person">
-        <img className="o-avatar o-avatar--sm" src={prospect.photo} alt="" />
+        <img className="c-prospect-row__avatar" src={prospect.photo} alt="" />
         <div>
           <h2 className="c-prospect-row__name">{prospect.name}</h2>
-          <p className="o-muted c-prospect-row__meta">{prospect.email}</p>
-          <p className="o-muted c-prospect-row__meta">{prospect.phone}</p>
+          <p className="c-prospect-row__meta">{prospect.email}</p>
+          <p className="c-prospect-row__meta">{prospect.phone}</p>
         </div>
       </div>
 
@@ -30,11 +33,11 @@ export default function ProspectRow({ prospect }) {
       </div>
 
       <p className="c-prospect-row__saved">
-        <span className="c-prospect-row__saved-icon"><Icon name="bookmark" size={18} filled /></span>
+        <img src="/img/icons/bookmark-lime.svg" alt="" width="22" height="22" />
         {prospect.saved.length} Guardados
       </p>
 
-      <Link className="o-link" to={`/prospectos/${prospect.id}`}>Ver más</Link>
+      <Link className="o-btn o-btn--ghost" to={linkTo} state={state}>Ver más</Link>
     </article>
   );
 }

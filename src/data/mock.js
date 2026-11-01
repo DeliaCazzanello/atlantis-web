@@ -1,42 +1,63 @@
 // Datos de prueba: se reemplazan por Supabase cuando se conecte la base de datos.
 // Solo src/services/ puede importar este archivo (lo verifica lib.test.js).
-const HOUSE = '/img/house.svg';
-const AVATAR = '/img/avatar.svg';
-
-// shortcut: credenciales en texto plano solo para la demo, reemplazar por Supabase Auth.
-export const USERS = [
-  { email: 'asesor@atlantis.com', password: 'asesor123', role: 'asesor', name: 'Liobel Henríquez' },
-  { email: 'cliente@atlantis.com', password: 'cliente123', role: 'cliente', name: 'Jennifer Bloom' },
-];
+const HOUSE = '/img/house.jpg';
+const AVATAR = '/img/advisor.jpg';
+const CONTACT_PHOTO = '/img/contact.jpg';
+const GALLERY = ['/img/gallery-bath.jpg', '/img/gallery-kitchen.jpg', '/img/gallery-bedroom.jpg'];
 
 export const ADVISOR = {
+  id: 'liobel-henriquez',
   name: 'Liobel Henríquez',
+  role: 'Asesor Inmobiliario',
   title: 'Asesor Inmobiliario en Atlantis Bienes Raíces',
   phone: '+58 0444 555 555',
   email: 'atlantis@gmail.com',
   photo: AVATAR,
 };
 
-const CONTACT = { name: 'Jennifer Bloom', phone: '+58 0444 999 9999', photo: AVATAR };
+export const ADVISORS = [
+  ADVISOR,
+  { ...ADVISOR, id: 'maria-gonzalez', name: 'María González', role: 'Asesora Inmobiliaria' },
+  { ...ADVISOR, id: 'jose-ramirez', name: 'José Ramírez', role: 'Asesor Inmobiliario' },
+  { ...ADVISOR, id: 'carla-mendoza', name: 'Carla Mendoza', role: 'Asesora Inmobiliaria' },
+  { ...ADVISOR, id: 'luis-salazar', name: 'Luis Salazar', role: 'Asesor Inmobiliario' },
+];
 
-// 15 inmuebles: 5 en alquiler y 10 en venta, como en el diseño.
+
+const RENT_ONLY = [0, 7, 10, 13];
+const RENT_AND_SALE = [3];
+const TYPES = ['Casa', 'Apartamento', 'Casa', 'Apartamento', 'Local'];
+const ZONES = ['Alta Vista', 'Villa Bolivia', 'Terrazas del Caroní', 'Castillito'];
+const ROOMS = [4, 3, 2, 3, 1];
+const BATHS = [3, 2, 1, 2, 1];
+
+// 15 inmuebles; un inmueble puede estar en venta, en alquiler o en ambos (prices tiene una clave por operación).
+// Cada inmueble lo publica un asesor (3 por asesor); contact es ese asesor.
 export const PROPERTIES = Array.from({ length: 15 }, (_, i) => {
-  const rent = [0, 3, 7, 10, 13].includes(i);
+  const advisor = ADVISORS[i % ADVISORS.length];
+  let prices = { venta: 100000 };
+  if (RENT_ONLY.includes(i)) prices = { alquiler: 500 };
+  if (RENT_AND_SALE.includes(i)) prices = { venta: 100000, alquiler: 500 };
   return {
     id: `p${i + 1}`,
-    operation: rent ? 'alquiler' : 'venta',
-    price: rent ? 500 : 100000,
-    type: 'Casa',
-    location: 'Alta Vista, Terrazas del Caroní',
+    prices,
+    type: TYPES[i % 5],
+    zone: ZONES[i % 4],
+    location: `${ZONES[i % 4]}, Puerto Ordaz`,
     area: 1250,
-    rooms: 4,
-    baths: 3,
+    rooms: ROOMS[i % 5],
+    baths: BATHS[i % 5],
     photo: HOUSE,
-    contact: CONTACT,
+    photos: [HOUSE, ...GALLERY],
+    description: `Espectacular ${TYPES[i % 5].toLowerCase()} de 1250 metros cuadrados, ubicada en ${ZONES[i % 4]}. `
+      + `Cuenta con piscina, tres puestos de estacionamiento, ${ROOMS[i % 5]} habitaciones y ${BATHS[i % 5]} baños. `
+      + 'Tiene vigilancia las 24 horas del día.',
+    advisorId: advisor.id,
+    contact: advisor,
   };
 });
 
-const PREFS = { type: 'Apartamento', rooms: 3, zone: 'Alta Vista', baths: 3, budget: [100000, 800000] };
+const PREFS = { type: 'Apartamento', rooms: 3, zone: 'Alta Vista', baths: 2, budget: [100000, 1000000] };
 
 const RECOMMENDATIONS = [
   { id: 'r1', title: 'Casa en Alta Vista', specs: '3 Habs, 2 Baños, 1050 M²', matches: ['Zona', 'Presupuesto', 'Tipo', 'Baños', 'Hab.'], percent: 98, photo: HOUSE },
@@ -65,7 +86,8 @@ const prospect = (id, name, email, score) => ({
 });
 
 export const PROSPECTS = [
-  prospect('jennifer-bloom', 'Jennifer Bloom', 'JenBloom@gmail.com', 94),
+  // También es la clienta de la demo (cliente@atlantis.com): su perfil y preferencias salen de aquí.
+  { ...prospect('jennifer-bloom', 'Jennifer Bloom', 'JenBloom@gmail.com', 94), photo: CONTACT_PHOTO },
   prospect('carlos-medina', 'Carlos Medina', 'cmedina@gmail.com', 68),
   prospect('ana-rojas', 'Ana Rojas', 'anarojas@gmail.com', 30),
 ];

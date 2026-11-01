@@ -1,0 +1,152 @@
+.c-property-page p {
+  margin: 0;
+}
+
+/* El detalle va un poco más adentro que las migas, como en el diseño */
+.c-property-page__body {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-inline: clamp(0px, 4vw, 50px);
+}
+
+.c-property-page__main {
+  display: grid;
+  grid-template-columns: minmax(0, 662fr) minmax(280px, 378fr);
+  align-items: center;
+  gap: clamp(24px, 4vw, 40px);
+}
+
+.c-property-page__save {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 0;
+  border: 0;
+  background: none;
+  filter: drop-shadow(0 3px 2.5px rgba(0, 0, 0, 0.15));
+  cursor: pointer;
+}
+
+.c-property-page__info {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.c-property-page__price-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.c-property-page__price {
+  font-family: var(--font-display);
+  font-size: var(--fs-h1);
+  line-height: 1.2;
+}
+
+.c-property-page__price--secondary {
+  font-size: calc(var(--fs-h1) * 0.8);
+}
+
+.c-property-page__per {
+  margin-left: 4px;
+  font-family: var(--font-body);
+  font-size: var(--fs-base);
+  font-weight: 600;
+}
+
+.c-property-page__type {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.c-property-page__location {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--color-muted);
+  font-weight: 500;
+}
+
+.c-property-page__stats {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 12px 0;
+  border-block: 0.5px solid var(--color-line);
+  list-style: none;
+  font-weight: 600;
+}
+
+.c-property-page__stat {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.c-property-page__unit,
+.c-property-page__muted {
+  color: var(--color-muted);
+}
+
+.c-property-page__agent {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.c-property-page__contact {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.c-property-page__avatar {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.c-property-page__contact-info {
+  flex: 1;
+}
+
+.c-property-page__contact-name {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.c-property-page__email {
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.c-property-page__email:hover {
+  text-decoration: underline;
+}
+
+.c-property-page__description {
+  max-width: 662px;
+}
+
+.c-property-page__subtitle {
+  margin: 0 0 4px;
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+
+.c-property-page__text {
+  line-height: 1.7;
+}
+
+@media (max-width: 860px) {
+  .c-property-page__main {
+    grid-template-columns: 1fr;
+  }
+}

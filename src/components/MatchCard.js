@@ -3,7 +3,7 @@ import './MatchCard.css';
 export default function MatchCard({ match }) {
   const mod = match.percent >= 80 ? 'success' : 'warning';
   return (
-    <article className="o-card c-match-card">
+    <article className="o-card o-card--interactive c-match-card">
       <img className="c-match-card__img" src={match.photo} alt={match.title} />
       <div className="c-match-card__info">
         <h3 className="c-match-card__title">{match.title}</h3>

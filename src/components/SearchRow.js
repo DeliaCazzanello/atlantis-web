@@ -6,11 +6,10 @@ export default function SearchRow({ search }) {
   return (
     <article className="o-card c-search-row">
       <p className="c-search-row__date">
-        {search.date}
-        <br />
-        {search.time}
+        <span>{search.date}</span>
+        <span>{search.time}</span>
       </p>
-      <div className="o-chip-group">
+      <div className="o-chip-group c-search-row__chips">
         <span className="o-chip">{type}</span>
         <span className="o-chip">{zone}</span>
         <span className="o-chip">{baths} Baños</span>

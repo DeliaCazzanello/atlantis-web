@@ -1,0 +1,88 @@
+import { useEffect, useRef } from 'react';
+import { Link, useSearchParams } from 'react-router-dom';
+import AsyncView from '../components/AsyncView';
+import ChipList from '../components/ChipList';
+import Divider from '../components/Divider';
+import Hero from '../components/Hero';
+import PropertyCard from '../components/PropertyCard';
+import SearchForm from '../components/SearchForm';
+import useAsync from '../hooks/useAsync';
+import { budgetLabels, preferenceLabels } from '../lib';
+import { getPreferences } from '../services/preferences';
+import { getProperties, searchProperties } from '../services/properties';
+import './CatalogPage.css';
+
+const searchChips = (f) =>
+  [f.tipo, f.zona, f.hab && `${f.hab}+ Hab.`, f.banos && `${f.banos}+ Baños`, ...budgetLabels(f.min, f.max)].filter(Boolean);
+
+function PropertyGrid({ list }) {
+  return (
+    <div className="o-grid o-grid--4 o-grid--loose">
+      {list.map((p) => <PropertyCard key={p.id} property={p} showContact linkTo={`/inmuebles/${p.id}`} />)}
+    </div>
+  );
+}
+
+// Sin parámetros: catálogo con recomendados. Con ?tipo=…&zona=…: además, los resultados de esa búsqueda.
+export default function CatalogPage({ user }) {
+  const [params] = useSearchParams();
+  const query = params.toString();
+  const filters = Object.fromEntries(params);
+  const results = useAsync(() => (query ? searchProperties(filters) : Promise.resolve([])), [query]);
+  const recommended = useAsync(() => getProperties({ limit: 8 }), []);
+  const prefs = useAsync(() => getPreferences(user.id), [user.id]);
+  const resultsRef = useRef(null);
+
+  // Tras cada búsqueda lleva la vista a los resultados (jsdom no implementa scrollIntoView).
+  useEffect(() => {
+    if (query) resultsRef.current?.scrollIntoView?.({ behavior: 'smooth' });
+  }, [query]);
+
+  return (
+    <>
+      <Hero title="Busca nuevos inmuebles">
+        <SearchForm />
+      </Hero>
+
+      {query && (
+        <section ref={resultsRef} className="o-container o-section c-catalog__results">
+          <div className="o-heading">
+            <h2 className="o-title">Resultados de búsqueda</h2>
+            <Divider />
+          </div>
+          <div className="c-catalog__filters">
+            <ChipList label="Filtros aplicados" items={searchChips(filters)} />
+          </div>
+          <AsyncView state={results}>
+            {(list) => (list.length ? <PropertyGrid list={list} /> : (
+              <p className="o-muted c-catalog__empty">
+                No encontramos inmuebles con esos filtros. Prueba ampliando el presupuesto o cambiando la zona.
+              </p>
+            ))}
+          </AsyncView>
+        </section>
+      )}
+
+      <section className="o-container o-section">
+        <div className="o-heading">
+          <h2 className="o-title">Recomendados para ti</h2>
+          <Divider />
+          <p className="o-heading__lead">Basado en tus preferencias de búsqueda</p>
+        </div>
+
+        <div className="c-catalog__filters">
+          <AsyncView state={prefs}>
+            {(p) => (p && preferenceLabels(p).length ? (
+              <ChipList label="Tus preferencias" items={preferenceLabels(p)} />
+            ) : (
+              <p className="o-muted">Configura tus preferencias para recibir mejores recomendaciones.</p>
+            ))}
+          </AsyncView>
+          <Link className="o-btn o-btn--ghost" to="/perfil/preferencias">Editar preferencias</Link>
+        </div>
+
+        <AsyncView state={recommended}>{(list) => <PropertyGrid list={list} />}</AsyncView>
+      </section>
+    </>
+  );
+}

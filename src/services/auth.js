@@ -1,26 +1,132 @@
-import { USERS } from '../data/mock';
+import supabase from '../supabase/client';
 
-const SESSION_KEY = 'atlantis.session';
+// public.usuario.rol → rol de la app.
+const ROLES = { 1: 'cliente', 2: 'asesor' };
 
-export const DEMO_CREDENTIALS = USERS.map(({ email, password, role }) => ({ email, password, role }));
+// Copia local del usuario (id, nombre, rol) para mostrar su módulo al instante al reabrir la app,
+// sin esperar la consulta a public.usuario. Solo decide qué pantallas ver: los datos los protege la RLS.
+// Se guarda en localStorage, igual que la sesión de Supabase, y se borra al cerrar sesión.
+const CACHE_KEY = 'atlantis.user';
 
-export async function login(email, password) {
-  const found = USERS.find((u) => u.email === email.trim().toLowerCase() && u.password === password);
-  if (!found) return null;
-  const user = { email: found.email, role: found.role, name: found.name };
-  sessionStorage.setItem(SESSION_KEY, JSON.stringify(user));
-  return user;
-}
-
-export function logout() {
-  sessionStorage.removeItem(SESSION_KEY);
-}
-
-// shortcut: síncrono porque lee sessionStorage; con Supabase Auth pasa a ser async y App necesita un estado de carga.
-export function getSession() {
+function saveCachedUser(user) {
   try {
-    return JSON.parse(sessionStorage.getItem(SESSION_KEY));
+    localStorage.setItem(CACHE_KEY, JSON.stringify(user));
+  } catch {
+    // Sin almacenamiento (modo privado estricto): la app solo pierde el arranque instantáneo.
+  }
+}
+
+function clearCachedUser() {
+  try {
+    localStorage.removeItem(CACHE_KEY);
+  } catch {
+    // Igual que arriba.
+  }
+}
+
+// Actualiza el usuario guardado tras editar el perfil (p. ej. un nombre nuevo).
+export const rememberUser = saveCachedUser;
+
+// Usuario guardado de la última sesión confirmada, o null. Síncrono para usarlo en el primer render.
+export function getCachedUser() {
+  try {
+    const user = JSON.parse(localStorage.getItem(CACHE_KEY));
+    const valid = user && typeof user.id === 'string' && typeof user.name === 'string'
+      && Object.values(ROLES).includes(user.role);
+    return valid ? user : null;
   } catch {
     return null;
   }
+}
+
+// Error con un mensaje listo para mostrar al usuario.
+export function authError(message) {
+  const error = new Error(message);
+  error.userMessage = message;
+  return error;
+}
+
+// Supabase limita los correos que envía (registro, confirmaciones, cambio de correo) y responde 429.
+export const TOO_MANY_EMAILS = 'Enviamos demasiados correos en poco tiempo. Espera unos minutos e intenta de nuevo.';
+export const isRateLimited = (error) => error?.status === 429 || /rate_limit/.test(error?.code ?? '');
+
+// Sesión de Auth → usuario de la app, con nombre y rol desde public.usuario (la RLS deja leer la fila propia).
+async function toAppUser(authUser) {
+  const { data, error } = await supabase
+    .from('usuario')
+    .select('nombre, rol')
+    .eq('id', authUser.id)
+    .maybeSingle();
+  if (error) throw error;
+  if (!data || !ROLES[data.rol]) {
+    // Sin fila o rol desconocido no hay módulo que mostrar; se cierra la sesión para no quedar a medias.
+    clearCachedUser();
+    await supabase.auth.signOut();
+    throw authError('Tu cuenta no tiene un perfil asignado. Contacta a Atlantis.');
+  }
+  const user = { id: authUser.id, email: authUser.email, name: data.nombre, role: ROLES[data.rol] };
+  saveCachedUser(user);
+  return user;
+}
+
+export async function login(email, password) {
+  const { data, error } = await supabase.auth.signInWithPassword({ email: email.trim().toLowerCase(), password });
+  if (error?.code === 'invalid_credentials') throw authError('Correo o contraseña incorrectos.');
+  if (error?.code === 'email_not_confirmed') throw authError('Confirma tu correo antes de iniciar sesión. Revisa tu bandeja de entrada.');
+  if (error) throw error;
+  return toAppUser(data.user);
+}
+
+// Devuelve el usuario si quedó con sesión; null si Supabase pide confirmar el correo primero.
+// nombre y telefono viajan en el metadata; el trigger de la base los copia a public.usuario.
+// El registro público es solo para clientes; whatsapp es dato de asesores y no se pide aquí.
+export async function register({ nombre, email, password, telefono }) {
+  const { data, error } = await supabase.auth.signUp({
+    email: email.trim().toLowerCase(),
+    password,
+    options: { data: { nombre: nombre.trim(), telefono: telefono.trim() } },
+  });
+  if (error?.code === 'user_already_exists') throw authError('Ya existe una cuenta con ese correo. Inicia sesión.');
+  if (error?.code === 'weak_password') throw authError('La contraseña es muy débil. Usa al menos 6 caracteres.');
+  if (isRateLimited(error)) throw authError(TOO_MANY_EMAILS);
+  if (error) throw error;
+  return data.session ? toAppUser(data.user) : null;
+}
+
+// Cambia la contraseña tras comprobar la actual: con la sesión abierta en un equipo compartido
+// no basta para cambiarla. Volver a iniciar sesión también deja la sesión reciente, que Supabase
+// exige si está activo "Secure password change".
+export async function changePassword(email, currentPassword, newPassword) {
+  const check = await supabase.auth.signInWithPassword({ email, password: currentPassword });
+  if (check.error?.code === 'invalid_credentials') throw authError('La contraseña actual no es correcta.');
+  if (check.error) throw check.error;
+  const { error } = await supabase.auth.updateUser({ password: newPassword });
+  if (error?.code === 'same_password') throw authError('La nueva contraseña debe ser distinta de la actual.');
+  if (error?.code === 'weak_password') throw authError('La nueva contraseña es muy débil. Usa al menos 6 caracteres.');
+  if (error) throw error;
+}
+
+export async function logout() {
+  clearCachedUser();
+  await supabase.auth.signOut();
+}
+
+// Sesión guardada por Supabase (se renueva sola); null si no hay.
+export async function getSession() {
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) {
+    clearCachedUser();
+    return null;
+  }
+  return toAppUser(data.session.user);
+}
+
+// Avisa cuando la sesión termina fuera de la app (expiró o se cerró en otra pestaña). Devuelve la función para dejar de escuchar.
+export function onSignOut(callback) {
+  const { data } = supabase.auth.onAuthStateChange((event) => {
+    if (event !== 'SIGNED_OUT') return;
+    clearCachedUser();
+    callback();
+  });
+  return () => data.subscription.unsubscribe();
 }

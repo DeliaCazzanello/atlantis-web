@@ -1,9 +1,9 @@
 import { Link, Navigate, useParams } from 'react-router-dom';
-import { Breadcrumb } from '../components/Layout';
 import AsyncView from '../components/AsyncView';
 import PillTabs from '../components/PillTabs';
 import ProspectCard from '../components/ProspectCard';
 import MatchCard from '../components/MatchCard';
+import PageNav from '../components/PageNav';
 import PropertyCard from '../components/PropertyCard';
 import SearchRow from '../components/SearchRow';
 import useAsync from '../hooks/useAsync';
@@ -19,11 +19,13 @@ export default function ProspectProfilePage() {
   if (!TABS.includes(tab)) return <Navigate to={`/prospectos/${id}/recomendaciones`} replace />;
 
   return (
-    <AsyncView state={state}>
-      {(prospect) => (prospect ? <Profile prospect={prospect} tab={tab} /> : (
-        <p className="o-muted">Prospecto no encontrado. <Link to="/prospectos">Volver a Prospectos</Link></p>
-      ))}
-    </AsyncView>
+    <div className="o-container o-page">
+      <AsyncView state={state}>
+        {(prospect) => (prospect ? <Profile prospect={prospect} tab={tab} /> : (
+          <p className="o-muted">Prospecto no encontrado. <Link to="/prospectos">Volver a Prospectos</Link></p>
+        ))}
+      </AsyncView>
+    </div>
   );
 }
 
@@ -37,14 +39,16 @@ function Profile({ prospect, tab }) {
 
   return (
     <>
-      <Breadcrumb items={[{ label: 'Prospectos', to: '/prospectos' }, { label: `Perfil de ${prospect.name}` }]} />
+      <PageNav items={[{ label: 'Prospectos', to: '/prospectos' }, { label: `Perfil de ${prospect.name}` }]} />
       <h1 className="o-title">Recomendaciones del prospecto</h1>
 
       <div className="c-profile">
         <ProspectCard prospect={prospect} />
 
         <section className="c-profile__main">
-          <PillTabs items={tabs} active={tab} label="Secciones del prospecto" />
+          <div className="c-profile__tabs">
+            <PillTabs items={tabs} active={tab} label="Secciones del prospecto" />
+          </div>
 
           {tab === 'recomendaciones' && (
             <div className="o-stack">
@@ -55,7 +59,13 @@ function Profile({ prospect, tab }) {
 
           {tab === 'guardados' && (
             <div className="o-grid o-grid--3">
-              {prospect.savedProperties.map((p) => <PropertyCard key={p.id} property={p} showContact />)}
+              {prospect.savedProperties.map((p) => <PropertyCard
+                  key={p.id}
+                  property={p}
+                  showContact
+                  clientView={false}
+                  linkTo={`/prospectos/${prospect.id}/inmuebles/${p.id}`}
+                />)}
             </div>
           )}
 

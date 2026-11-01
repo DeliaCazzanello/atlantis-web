@@ -1,0 +1,11 @@
+.c-page-nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.c-page-nav .c-page__breadcrumb {
+  margin: 0;
+}

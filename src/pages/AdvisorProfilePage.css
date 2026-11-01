@@ -1,19 +1,23 @@
-.c-advisor-page__back {
-  color: var(--color-navy);
-  font-size: 12px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .c-advisor-page__head {
   display: flex;
   justify-content: space-between;
-  align-items: center;
+  align-items: flex-start;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 14px;
+  margin-bottom: 16px;
 }
 
 .c-advisor-page__grid {
-  margin-top: 18px;
+  margin-top: 20px;
+}
+
+.c-advisor-page__confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.c-advisor-page__confirm p {
+  margin: 0;
+  line-height: 1.6;
 }

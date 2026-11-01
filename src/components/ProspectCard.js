@@ -9,16 +9,16 @@ export default function ProspectCard({ prospect }) {
   return (
     <aside className="o-card c-prospect-card">
       <div className="c-prospect-card__header">
-        <img className="o-avatar o-avatar--md" src={prospect.photo} alt="" />
+        <img className="c-prospect-card__avatar" src={prospect.photo} alt="" />
         <h2 className="c-prospect-card__name">{prospect.name}</h2>
-        <span className={`o-badge o-badge--${level.mod}`}>
+        <span className={`o-badge o-badge--plain o-badge--${level.mod}`}>
           {prospect.score} ptos - {level.label}
         </span>
       </div>
 
       <ul className="c-prospect-card__contact">
-        <li className="o-icon-text"><Icon name="phone" size={13} /> {prospect.phone}</li>
-        <li className="o-icon-text"><Icon name="mail" size={13} /> {prospect.email}</li>
+        <li className="o-icon-text"><Icon name="phone" size={16} /> {prospect.phone}</li>
+        <li className="o-icon-text"><Icon name="mail" size={16} /> {prospect.email}</li>
       </ul>
 
       <h3 className="c-prospect-card__label">Preferencias</h3>

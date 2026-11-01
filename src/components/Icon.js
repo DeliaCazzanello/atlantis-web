@@ -12,6 +12,12 @@ const PATHS = {
   back: 'M15 18l-6-6 6-6',
   plus: 'M12 5v14M5 12h14',
   chevron: 'M6 9l6 6 6-6',
+  close: 'M18 6 6 18M6 6l12 12',
+  logout: 'M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9',
+  user: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2M12 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
+  whatsapp: 'M7.9 20A9 9 0 1 0 4 16.1L2 22z',
+  instagram:
+    'M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM17.5 6.5h.01',
 };
 
 export default function Icon({ name, size = 16, filled = false, strokeWidth = 2 }) {

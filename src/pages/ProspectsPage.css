@@ -2,16 +2,16 @@
   display: flex;
   flex-wrap: wrap;
   align-items: flex-end;
-  gap: 16px;
-  margin: 18px 0 16px;
+  gap: 12px;
+  margin: 12px 0 24px;
 }
 
 .c-filters .o-field {
-  width: 150px;
+  width: 205px;
 }
 
 .c-filters .c-filters__search {
-  width: 280px;
+  width: 334px;
 }
 
 @media (max-width: 560px) {

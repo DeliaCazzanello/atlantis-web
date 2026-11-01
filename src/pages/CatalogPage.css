@@ -1,0 +1,22 @@
+.c-catalog__filters {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block: 16px 24px;
+}
+
+
+/* Deja aire bajo el navbar fijo al desplazarse hasta los resultados */
+.c-catalog__results {
+  scroll-margin-top: 72px;
+}
+
+.c-catalog__empty {
+  margin: 0;
+  padding: 32px;
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  text-align: center;
+}

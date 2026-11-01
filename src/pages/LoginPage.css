@@ -1,11 +1,43 @@
 .c-login {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
   width: 100%;
-  max-width: 420px;
-  padding: 36px 32px;
+  max-width: 920px;
+  margin-inline: auto;
+  overflow: hidden;
+}
+
+.c-login__media {
+  min-height: 100%;
+}
+
+.c-login__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.c-login__body {
+  padding: 28px 40px;
+}
+
+@media (max-width: 760px) {
+  .c-login {
+    grid-template-columns: 1fr;
+    max-width: 440px;
+  }
+
+  .c-login__media {
+    height: 180px;
+  }
+
+  .c-login__body {
+    padding: 28px 24px;
+  }
 }
 
 .c-login__intro {
-  margin: 8px 0 24px;
+  margin: 6px 0 16px;
   font-size: 13px;
 }
 
@@ -16,39 +48,17 @@
   font-weight: 600;
 }
 
-.c-login__demo {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-top: 28px;
-  padding-top: 20px;
-  border-top: 1px solid var(--color-border);
+.c-login__switch {
+  margin: 16px 0 0;
+  font-size: var(--fs-sm);
+  text-align: center;
 }
 
-.c-login__demo-title {
-  margin: 0 0 4px;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.c-login__demo-item {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  padding: 8px 10px;
-  border: 1px solid var(--color-border);
+.c-login__success {
+  margin: 0;
+  padding: 12px 14px;
   border-radius: var(--radius-sm);
-  background: var(--color-chip);
-  font-size: 12px;
-  text-align: left;
-  cursor: pointer;
-}
-
-.c-login__demo-item:hover {
-  border-color: var(--color-navy);
-}
-
-.c-login__demo-item .o-badge {
-  min-width: 64px;
-  justify-content: center;
+  background: var(--color-navy-soft);
+  color: var(--color-navy);
+  font-weight: 600;
 }

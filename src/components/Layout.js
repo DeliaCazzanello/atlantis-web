@@ -4,14 +4,18 @@ import Footer from './Footer';
 import './Layout.css';
 
 // Como ruta padre renderiza la página hija en <Outlet />; el login la pasa como children.
-export default function Layout({ links, onLogout, centered = false, children }) {
+// minimal: sin navbar, contenido centrado y footer compacto (pantallas de acceso).
+// bleed: sin contenedor ni padding, la página arma sus propias secciones (portadas con hero).
+export default function Layout({ links, profileTo, onLogout, minimal = false, bleed = false, children }) {
+  const content = children ?? <Outlet />;
+  const mod = (minimal && ' c-page__main--centered') || (bleed && ' c-page__main--bleed') || '';
   return (
     <div className="c-page">
-      <Header links={links} />
-      <main className={`c-page__main${centered ? ' c-page__main--centered' : ''}`}>
-        <div className="o-container">{children ?? <Outlet />}</div>
+      {!minimal && <Header links={links} profileTo={profileTo} onLogout={onLogout} />}
+      <main className={`c-page__main${mod}`}>
+        {bleed ? content : <div className="o-container">{content}</div>}
       </main>
-      <Footer onLogout={onLogout} />
+      <Footer onLogout={onLogout} compact={minimal} />
     </div>
   );
 }

@@ -1,69 +1,98 @@
 .c-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: var(--color-surface);
-  border-bottom: 1px solid var(--color-border);
+  box-shadow: var(--shadow-card);
+  transition: transform 0.35s var(--ease), background-color 0.3s, box-shadow 0.3s;
+}
+
+.c-header--glass {
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: saturate(180%) blur(16px);
+  -webkit-backdrop-filter: saturate(180%) blur(16px);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+}
+
+/* focus-within: si se navega con teclado, el navbar vuelve a mostrarse */
+.c-header--hidden:not(:focus-within) {
+  transform: translateY(-100%);
 }
 
 .c-header__inner {
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
-  height: 64px;
+  min-height: 56px;
+  padding-block: 6px;
 }
 
 .c-header__logo {
-  display: inline-flex;
-  align-items: flex-end;
   justify-self: start;
-  color: var(--color-navy);
-  font-family: var(--font-display);
-  font-size: 24px;
-  font-style: italic;
-  line-height: 1;
-  text-decoration: none;
 }
 
-.c-header__logo-sail {
-  width: 18px;
-  height: 30px;
-  margin-right: -2px;
+.c-header__logo-img {
+  width: auto;
+  height: 38px;
 }
 
 .c-header__nav {
   display: flex;
-  gap: 40px;
+  gap: clamp(20px, 4vw, 56px);
 }
 
 .c-header__link {
-  padding-block: 4px;
+  border-bottom: 2px solid transparent;
   color: var(--color-text);
-  font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
+  padding-block: 4px;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.06em;
   text-decoration: none;
   text-transform: uppercase;
+  transition: color 0.2s, border-color 0.2s;
 }
 
-.c-header__link:hover,
+.c-header__link:hover {
+  color: var(--color-navy);
+}
+
 .c-header__link--active {
-  text-decoration: underline;
-  text-underline-offset: 4px;
+  color: var(--color-navy);
+  border-bottom-color: var(--color-lime);
 }
 
-.c-header__cta {
+.c-header__actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   justify-self: end;
+}
+
+/* Botón de solo ícono: redondo, del mismo alto que los botones de texto */
+.c-header__logout {
+  width: 32px;
+  padding: 0;
+}
+
+.c-header__logout:hover {
+  border-color: var(--color-danger);
+  color: var(--color-danger);
 }
 
 @media (max-width: 640px) {
   .c-header__inner {
     grid-template-columns: auto 1fr;
-    height: auto;
     padding-block: 12px;
     row-gap: 10px;
+  }
+
+  .c-header__logo-img {
+    height: 34px;
   }
 
   .c-header__nav {
     grid-row: 2;
     grid-column: 1 / -1;
-    gap: 24px;
   }
 }

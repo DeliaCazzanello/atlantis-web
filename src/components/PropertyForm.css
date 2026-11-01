@@ -1,0 +1,62 @@
+.c-property-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.c-property-form__wide {
+  grid-column: 1 / -1;
+}
+
+.c-property-form__photos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.c-property-form__photo {
+  position: relative;
+  width: 88px;
+  height: 88px;
+}
+
+.c-property-form__photo img {
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  object-fit: cover;
+}
+
+.c-property-form__remove {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  font-size: var(--fs-sm);
+}
+
+.c-property-form__add {
+  display: grid;
+  place-items: center;
+  width: 88px;
+  height: 88px;
+  border: 1px dashed var(--color-line);
+  border-radius: 6px;
+  background: var(--color-surface);
+  color: var(--color-navy);
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+.c-property-form__add:hover,
+.c-property-form__add:focus-within {
+  border-color: var(--color-navy);
+  background: var(--color-navy-soft);
+}

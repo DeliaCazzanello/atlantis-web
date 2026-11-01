@@ -1,8 +1,8 @@
 .c-match-card {
   display: grid;
-  grid-template-columns: 120px 1fr auto;
+  grid-template-columns: 180px 1fr auto;
   align-items: center;
-  gap: 16px;
+  gap: 20px;
   padding: 12px;
 }
 
@@ -12,8 +12,8 @@
 }
 
 .c-match-card__img {
-  width: 120px;
-  height: 84px;
+  width: 180px;
+  height: 120px;
   border-radius: var(--radius-sm);
   object-fit: cover;
 }
@@ -22,12 +22,11 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
-  font-size: 11px;
 }
 
 .c-match-card__title {
-  font-size: 14px;
-  font-weight: 700;
+  font-size: var(--fs-lg);
+  font-weight: 600;
 }
 
 .c-match-card__matches {
@@ -40,10 +39,6 @@
   align-items: center;
   gap: 10px;
   padding-right: 8px;
-}
-
-.c-match-card__aside .o-link {
-  font-size: 10px;
 }
 
 @media (max-width: 640px) {

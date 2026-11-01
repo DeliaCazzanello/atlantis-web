@@ -1,17 +1,36 @@
+import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
+import Icon from './Icon';
 import './Header.css';
 
-export default function Header({ links = [] }) {
+// Vidrio al salir del tope; se esconde al bajar y reaparece al subir.
+function useScrollState() {
+  const [state, setState] = useState({ scrolled: false, hidden: false });
+  useEffect(() => {
+    let lastY = window.scrollY;
+    const onScroll = () => {
+      const y = window.scrollY;
+      const scrolled = y > 8;
+      const hidden = y > 120 && y > lastY;
+      setState((prev) => (prev.scrolled === scrolled && prev.hidden === hidden ? prev : { scrolled, hidden }));
+      lastY = y;
+    };
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+  return state;
+}
+
+// profileTo: perfil del usuario con sesión; reemplaza al "Regístrate ahora" del diseño público.
+// onLogout: cierre de sesión rápido junto al perfil (el pie de página tiene otro).
+export default function Header({ links = [], profileTo, onLogout }) {
+  const { scrolled, hidden } = useScrollState();
+  const mods = `${scrolled ? ' c-header--glass' : ''}${hidden ? ' c-header--hidden' : ''}`;
   return (
-    <header className="c-header">
+    <header className={`c-header${mods}`}>
       <div className="o-container c-header__inner">
-        <Link className="c-header__logo" to="/" aria-label="Atlantis, inicio">
-          <svg className="c-header__logo-sail" viewBox="0 0 20 32" aria-hidden="true">
-            <path d="M11 0 L11 26 L1 26 Z" fill="currentColor" />
-            <path d="M13 6 L13 26 L19 26 Z" fill="currentColor" opacity=".6" />
-            <path d="M0 29 Q10 33 20 29" stroke="currentColor" strokeWidth="1.5" fill="none" />
-          </svg>
-          tlantis
+        <Link className="c-header__logo" to="/">
+          <img className="c-header__logo-img" src="/img/logo.png" alt="Atlantis, inicio" />
         </Link>
 
         <nav className="c-header__nav" aria-label="Principal">
@@ -26,9 +45,21 @@ export default function Header({ links = [] }) {
           ))}
         </nav>
 
-        <Link className="o-btn o-btn--lime c-header__cta" to="/login">
-          Regístrate ahora
-        </Link>
+        <div className="c-header__actions">
+          {profileTo && (
+            <NavLink
+              className={({ isActive }) => `o-btn ${isActive ? 'o-btn--navy' : 'o-btn--ghost'}`}
+              to={profileTo}
+            >
+              Mi perfil
+            </NavLink>
+          )}
+          {onLogout && (
+            <button type="button" className="o-btn o-btn--ghost c-header__logout" onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
+              <Icon name="logout" size={16} />
+            </button>
+          )}
+        </div>
       </div>
     </header>
   );
