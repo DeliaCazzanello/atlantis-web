@@ -12,9 +12,9 @@ import './ProspectProfilePage.css';
 
 const TABS = ['recomendaciones', 'guardados', 'historial'];
 
-export default function ProspectProfilePage() {
+export default function ProspectProfilePage({ user }) {
   const { id, tab } = useParams();
-  const state = useAsync(() => getProspectProfile(id), [id]);
+  const state = useAsync(() => getProspectProfile(user.id, id), [user.id, id]);
 
   if (!TABS.includes(tab)) return <Navigate to={`/prospectos/${id}/recomendaciones`} replace />;
 

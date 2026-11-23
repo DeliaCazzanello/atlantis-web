@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import useCardLink from '../hooks/useCardLink';
-import { scoreLevel } from '../lib';
+import { scoreLevel, specLabels } from '../lib';
 import './ProspectRow.css';
 
 // Toda la tarjeta y "Ver más" abren el perfil del prospecto.
@@ -8,7 +8,6 @@ export default function ProspectRow({ prospect }) {
   const linkTo = `/prospectos/${prospect.id}`;
   const { state, onClick } = useCardLink(linkTo);
   const level = scoreLevel(prospect.score);
-  const { type, rooms, zone, baths } = prospect.preferences;
   return (
     <article className="o-card o-card--interactive c-prospect-row" onClick={onClick}>
       <div className="c-prospect-row__person">
@@ -26,15 +25,12 @@ export default function ProspectRow({ prospect }) {
       </p>
 
       <div className="o-chip-group o-chip-group--2col">
-        <span className="o-chip">{type}</span>
-        <span className="o-chip">{rooms} Hab.</span>
-        <span className="o-chip">{zone}</span>
-        <span className="o-chip">{baths} Baños</span>
+        {specLabels(prospect.preferences).map((text) => <span key={text} className="o-chip">{text}</span>)}
       </div>
 
       <p className="c-prospect-row__saved">
         <img src="/img/icons/bookmark-lime.svg" alt="" width="22" height="22" />
-        {prospect.saved.length} Guardados
+        {prospect.savedProperties.length} Guardados
       </p>
 
       <Link className="o-btn o-btn--ghost" to={linkTo} state={state}>Ver más</Link>

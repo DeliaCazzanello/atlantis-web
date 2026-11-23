@@ -10,7 +10,7 @@ import { getProperties } from '../services/properties';
 import { getAdvisors } from '../services/advisors';
 import './HomePage.css';
 
-export default function HomePage() {
+export default function HomePage({ user }) {
   const featured = useAsync(() => getProperties({ limit: 4 }), []);
   const advisors = useAsync(() => getAdvisors({ limit: 3 }), []);
 
@@ -31,10 +31,10 @@ export default function HomePage() {
           <h2 className="o-title">Encuentra tu inmueble deseado</h2>
           <Divider />
           <p className="c-feature__lead">
-            Regístrate, personaliza tus preferencias y encuentra tu inmueble deseado con las recomendaciones que
+            {user ? 'Personaliza' : 'Regístrate, personaliza'} tus preferencias y encuentra tu inmueble deseado con las recomendaciones que
             tenemos para ti. Guarda tus favoritos y nosotros te contactamos.
           </p>
-          <Link className="o-btn o-btn--lime" to="/login">Regístrate ahora</Link>
+          {!user && <Link className="o-btn o-btn--lime" to="/registro">Regístrate ahora</Link>}
         </div>
       </section>
 

@@ -8,11 +8,11 @@ import { getProspects } from '../services/prospects';
 import { filterProspects } from '../lib';
 import './ProspectsPage.css';
 
-export default function ProspectsPage() {
+export default function ProspectsPage({ user }) {
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState('todos');
   const [order, setOrder] = useState('desc');
-  const state = useAsync(getProspects, []);
+  const state = useAsync(() => getProspects(user.id), [user.id]);
 
   return (
     <div className="o-container o-page">

@@ -1,6 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import ConfirmDialog from './ConfirmDialog';
 import SelectField from './SelectField';
-import { PROPERTY_TYPES, ZONES } from '../lib';
+import ZoneField from './ZoneField';
+import { PROPERTY_TYPES } from '../lib';
 import './PropertyForm.css';
 
 // Operación del formulario → filas de inmueble_modalidad (tipo_operacion = 'venta' | 'alquiler').
@@ -12,13 +14,16 @@ const OPERATIONS = [
 const OPERATION_KEYS = { venta: ['venta'], alquiler: ['alquiler'], ambos: ['venta', 'alquiler'] };
 const PRICE_LABEL = { venta: 'Precio de venta ($)', alquiler: 'Precio de alquiler ($/mes)' };
 
-const SMALLINT_MAX = 32767; // metros_cuadrados, habitaciones y baños son smallint
+const METROS_MAX = 99999999.99; // metros_cuadrados es numeric(10, 2)
 const EMPTY = {
   titulo: '', tipo: PROPERTY_TYPES[0], operacion: 'venta', precioVenta: '', precioAlquiler: '',
   metros: '', habitaciones: '', banos: '', ubicacion: '', descripcion: '',
 };
 
 const digits = (value) => value.replace(/\D/g, '');
+// Número con coma decimal y hasta dos decimales: "85,5". Un punto se toma como coma (teclados sin coma).
+const decimal = (value) => value.replace(/\./g, ',').replace(/[^\d,]/g, '').match(/^\d*(,\d{0,2})?/)[0];
+const toNumber = (value) => Number(value.replace(',', '.'));
 const isLocalPreview = (url) => url.startsWith('blob:'); // vistas previas creadas aquí; las fotos ya subidas no se liberan
 
 // Inmueble existente → valores del formulario (para editar).
@@ -32,24 +37,24 @@ export function propertyToForm(p) {
       operacion: has('venta') && has('alquiler') ? 'ambos' : (has('alquiler') ? 'alquiler' : 'venta'),
       precioVenta: text(p.prices.venta),
       precioAlquiler: text(p.prices.alquiler),
-      metros: text(p.area),
+      metros: text(p.area).replace('.', ','),
       habitaciones: text(p.rooms),
       banos: text(p.baths),
       ubicacion: p.location,
       descripcion: p.description ?? '',
     },
-    images: (p.photos ?? [p.photo]).map((url) => ({ url, file: null })),
+    images: (p.images ?? p.photos ?? [p.photo]).map((url) => ({ url, file: null })),
   };
 }
 const money = (value) => (value ? Number(value).toLocaleString('de-DE') : '');
 const priceKey = (op) => (op === 'venta' ? 'precioVenta' : 'precioAlquiler');
 
-// Validación en el navegador para avisar rápido; al conectar Supabase la base valida tipos y nulos.
+// Validación rápida en el navegador.
 function validate(form) {
   if (!form.titulo.trim()) return 'Escribe un título para el inmueble.';
   if (!form.ubicacion.trim()) return 'Escribe la ubicación.';
-  const metros = Number(form.metros);
-  if (!metros || metros > SMALLINT_MAX) return 'Escribe los metros cuadrados (un número mayor que 0).';
+  const metros = toNumber(form.metros);
+  if (form.metros && (!metros || metros > METROS_MAX)) return 'Revisa los metros cuadrados (un número mayor que 0).';
   if (Number(form.habitaciones) > 50 || Number(form.banos) > 50) return 'Revisa la cantidad de habitaciones y baños.';
   const missing = OPERATION_KEYS[form.operacion].find((op) => !Number(form[priceKey(op)]));
   if (missing) return `Escribe el ${PRICE_LABEL[missing].toLowerCase().replace(/ \(.*\)/, '')}.`;
@@ -64,7 +69,7 @@ function toPayload(form, images) {
     titulo: form.titulo.trim(),
     descripcion: form.descripcion.trim(),
     tipo: form.tipo,
-    metros_cuadrados: Number(form.metros),
+    metros_cuadrados: form.metros ? toNumber(form.metros) : null,
     habitaciones: optional(form.habitaciones),
     baños: optional(form.banos),
     ubicacion: form.ubicacion.trim(),
@@ -79,6 +84,9 @@ export default function PropertyForm({ initial, submitLabel = 'Registrar inmuebl
   const [form, setForm] = useState(initial?.values ?? EMPTY);
   const [images, setImages] = useState(initial?.images ?? []); // { file, url }; file null = foto ya existente
   const [error, setError] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const cancelConfirm = useCallback(() => setConfirming(false), []);
   const set = (name, value) => setForm((f) => ({ ...f, [name]: value }));
 
   // Libera las vistas previas que sigan abiertas al cerrar el formulario (las quitadas se liberan al quitarlas).
@@ -86,40 +94,74 @@ export default function PropertyForm({ initial, submitLabel = 'Registrar inmuebl
   imagesRef.current = images;
   useEffect(() => () => imagesRef.current.filter((img) => isLocalPreview(img.url)).forEach((img) => URL.revokeObjectURL(img.url)), []);
 
-  function addImages(e) {
-    const files = [...e.target.files].filter((f) => f.type.startsWith('image/'));
+  // Desde el selector o arrastradas: un drop salta el accept del input, por eso se filtra por tipo.
+  function addFiles(fileList) {
+    const files = [...fileList].filter((f) => f.type.startsWith('image/'));
     setImages((list) => [...list, ...files.map((file) => ({ file, url: URL.createObjectURL(file) }))]);
+  }
+
+  function addImages(e) {
+    addFiles(e.target.files);
     e.target.value = ''; // permite volver a elegir el mismo archivo
   }
+
+  // Ctrl+V en cualquier parte del formulario: si el portapapeles trae imágenes se agregan; el texto se pega normal.
+  function pasteImages(e) {
+    if (![...e.clipboardData.files].some((f) => f.type.startsWith('image/'))) return;
+    e.preventDefault();
+    addFiles(e.clipboardData.files);
+  }
+
+  const [dragging, setDragging] = useState(false);
+  const dropZone = {
+    onDragOver: (e) => { e.preventDefault(); setDragging(true); },
+    // Solo al salir de la zona, no al pasar sobre una foto de adentro.
+    onDragLeave: (e) => { if (!e.currentTarget.contains(e.relatedTarget)) setDragging(false); },
+    onDrop: (e) => { e.preventDefault(); setDragging(false); addFiles(e.dataTransfer.files); },
+  };
 
   function removeImage(url) {
     if (isLocalPreview(url)) URL.revokeObjectURL(url);
     setImages((list) => list.filter((img) => img.url !== url));
   }
 
+  // onSubmit es async: si falla, el error sale aquí.
   function handleSubmit(e) {
     e.preventDefault();
     const problem = validate(form);
     setError(problem);
-    if (!problem) onSubmit(toPayload(form, images));
+    if (problem) return;
+    if (initial) setConfirming(true); // editar pide confirmación; registrar no
+    else save();
   }
 
-  const numberField = (name, label, placeholder) => (
+  async function save() {
+    setConfirming(false);
+    setSaving(true);
+    try {
+      await onSubmit(toPayload(form, images));
+    } catch (err) {
+      setError(err.userMessage ?? 'No se pudo guardar el inmueble. Revisa tu conexión e intenta de nuevo.');
+      setSaving(false);
+    }
+  }
+
+  const numberField = (name, label, placeholder, parse = digits) => (
     <div className="o-field">
       <label className="o-field__label" htmlFor={`property-${name}`}>{label}</label>
       <input
         id={`property-${name}`}
         className="o-field__input"
-        inputMode="numeric"
+        inputMode={parse === decimal ? 'decimal' : 'numeric'}
         placeholder={placeholder}
         value={form[name]}
-        onChange={(e) => set(name, digits(e.target.value))}
+        onChange={(e) => set(name, parse(e.target.value))}
       />
     </div>
   );
 
   return (
-    <form className="c-property-form" onSubmit={handleSubmit} noValidate>
+    <form className="c-property-form" onSubmit={handleSubmit} onPaste={pasteImages} noValidate>
       <div className="o-form-card__grid">
         <div className="o-field c-property-form__wide">
           <label className="o-field__label" htmlFor="property-titulo">Título</label>
@@ -161,22 +203,15 @@ export default function PropertyForm({ initial, submitLabel = 'Registrar inmuebl
           </div>
         ))}
 
-        <div className="o-field">
-          <label className="o-field__label" htmlFor="property-ubicacion">Ubicación</label>
-          <input
-            id="property-ubicacion"
-            className="o-field__input"
-            list="property-zonas"
-            placeholder="Alta Vista, Puerto Ordaz"
-            value={form.ubicacion}
-            onChange={(e) => set('ubicacion', e.target.value)}
-          />
-          <datalist id="property-zonas">
-            {ZONES.map((z) => <option key={z} value={z} />)}
-          </datalist>
-        </div>
+        <ZoneField
+          id="property-ubicacion"
+          label="Ubicación"
+          placeholder="Alta Vista, Puerto Ordaz"
+          value={form.ubicacion}
+          onChange={(v) => set('ubicacion', v)}
+        />
 
-        {numberField('metros', 'Metros cuadrados', '1250')}
+        {numberField('metros', 'Metros cuadrados (opcional)', '1250,50', decimal)}
         {numberField('habitaciones', 'Habitaciones (opcional)', '3')}
         {numberField('banos', 'Baños (opcional)', '2')}
 
@@ -193,7 +228,11 @@ export default function PropertyForm({ initial, submitLabel = 'Registrar inmuebl
 
         <div className="o-field c-property-form__wide">
           <span className="o-field__label" id="property-fotos-label">Fotos</span>
-          <ul className="c-property-form__photos" aria-labelledby="property-fotos-label">
+          <ul
+            className={`c-property-form__photos ${dragging ? 'is-dragging' : ''}`}
+            aria-labelledby="property-fotos-label"
+            {...dropZone}
+          >
             {images.map((img, i) => (
               <li key={img.url} className="c-property-form__photo">
                 <img src={img.url} alt={`Foto ${i + 1}`} />
@@ -214,15 +253,20 @@ export default function PropertyForm({ initial, submitLabel = 'Registrar inmuebl
               </label>
             </li>
           </ul>
-          <p className="o-form-card__hint">La primera foto será la portada del inmueble.</p>
+          <p className="o-form-card__hint">Arrastra las fotos aquí, pégalas con Ctrl+V o haz clic en Agregar fotos. La primera será la portada del inmueble.</p>
         </div>
       </div>
 
       {error && <p className="o-form-card__error" role="alert">{error}</p>}
       <div className="o-form-card__actions">
         <button type="button" className="o-btn o-btn--ghost" onClick={onCancel}>Cancelar</button>
-        <button type="submit" className="o-btn o-btn--lime">{submitLabel}</button>
+        <button type="submit" className="o-btn o-btn--lime" disabled={saving}>{saving ? 'Guardando…' : submitLabel}</button>
       </div>
+      {confirming && (
+        <ConfirmDialog title="Guardar cambios" confirmLabel="Guardar cambios" onConfirm={save} onCancel={cancelConfirm}>
+          ¿Seguro que quieres guardar los cambios de <strong>{form.titulo.trim()}</strong>?
+        </ConfirmDialog>
+      )}
     </form>
   );
 }

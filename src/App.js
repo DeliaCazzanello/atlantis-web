@@ -15,6 +15,7 @@ import AdvisorPage from './pages/AdvisorPage';
 import ClientProfilePage from './pages/ClientProfilePage';
 import PreferencesPage from './pages/PreferencesPage';
 import EditProfilePage from './pages/EditProfilePage';
+import { FavoritesProvider } from './hooks/useFavorites';
 import { HOME } from './lib';
 import { getCachedUser, getSession, logout, onSignOut, rememberUser } from './services/auth';
 
@@ -29,6 +30,8 @@ const NAV = {
     { label: 'Asesores', to: '/asesores' },
   ],
 };
+
+const GUEST_NAV = [{ label: 'Inicio', to: '/inicio' }];
 
 const PROFILE = { asesor: '/mis-inmuebles', cliente: '/perfil' };
 
@@ -66,11 +69,14 @@ export default function App() {
 
   if (user === undefined) return <p className="o-muted c-app__loading" role="status">Verificando sesión…</p>;
 
-  const roleLayout = (role, layoutProps) => (
-    <RequireRole user={user} role={role}>
-      <Layout links={NAV[role]} profileTo={PROFILE[role]} onLogout={handleLogout} {...layoutProps} />
-    </RequireRole>
-  );
+  const roleLayout = (role, layoutProps) => {
+    const layout = <Layout links={NAV[role]} profileTo={PROFILE[role]} onLogout={handleLogout} {...layoutProps} />;
+    return (
+      <RequireRole user={user} role={role}>
+        {role === 'cliente' ? <FavoritesProvider>{layout}</FavoritesProvider> : layout}
+      </RequireRole>
+    );
+  };
 
   return (
     <Routes>
@@ -84,17 +90,23 @@ export default function App() {
       />
 
       <Route element={roleLayout('asesor', { bleed: true })}>
-        <Route path="/prospectos" element={<ProspectsPage />} />
+        <Route path="/prospectos" element={<ProspectsPage user={user} />} />
         <Route path="/prospectos/:id" element={<Navigate to="recomendaciones" replace />} />
-        <Route path="/prospectos/:id/:tab" element={<ProspectProfilePage />} />
-        <Route path="/prospectos/:prospectId/inmuebles/:id" element={<ProspectPropertyPage />} />
+        <Route path="/prospectos/:id/:tab" element={<ProspectProfilePage user={user} />} />
+        <Route path="/prospectos/:prospectId/inmuebles/:id" element={<ProspectPropertyPage user={user} />} />
         <Route path="/mis-inmuebles" element={<AdvisorProfilePage user={user} />} />
         <Route path="/mis-inmuebles/:id" element={<PropertyPage listPath="/mis-inmuebles" listLabel="Mis Inmuebles" clientView={false} />} />
         <Route path="/mis-inmuebles/editar" element={<EditProfilePage user={user} onUserChange={handleUserChange} profilePath="/mis-inmuebles" />} />
       </Route>
 
+      {/* El inicio es público; el asesor va a su módulo */}
+      <Route
+        element={user?.role === 'asesor' ? <Navigate to={HOME.asesor} replace /> : user ? roleLayout('cliente', { bleed: true }) : <Layout links={GUEST_NAV} bleed />}
+      >
+        <Route path="/inicio" element={<HomePage user={user} />} />
+      </Route>
+
       <Route element={roleLayout('cliente', { bleed: true })}>
-        <Route path="/inicio" element={<HomePage />} />
         <Route path="/inmuebles" element={<CatalogPage user={user} />} />
         <Route path="/asesores" element={<AdvisorsPage />} />
         <Route path="/inmuebles/:id" element={<PropertyPage />} />

@@ -1,9 +1,9 @@
 import supabase from '../supabase/client';
 
-const COLUMNS = 'id, tipo_propiedad, zona_interes, habitaciones, baños, presupuesto_min, presupuesto_max';
+export const COLUMNS = 'id, tipo_propiedad, zona_interes, habitaciones, baños, presupuesto_min, presupuesto_max';
 
 // Fila de public.preferencias → forma que usa la app. null en un campo = "Cualquiera".
-const fromRow = (row) => row && {
+export const fromRow = (row) => row && {
   type: row.tipo_propiedad,
   zone: row.zona_interes,
   rooms: row.habitaciones,

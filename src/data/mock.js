@@ -1,8 +1,7 @@
-// Datos de prueba: se reemplazan por Supabase cuando se conecte la base de datos.
+// Datos de prueba.
 // Solo src/services/ puede importar este archivo (lo verifica lib.test.js).
 const HOUSE = '/img/house.jpg';
 const AVATAR = '/img/advisor.jpg';
-const CONTACT_PHOTO = '/img/contact.jpg';
 const GALLERY = ['/img/gallery-bath.jpg', '/img/gallery-kitchen.jpg', '/img/gallery-bedroom.jpg'];
 
 export const ADVISOR = {
@@ -56,38 +55,3 @@ export const PROPERTIES = Array.from({ length: 15 }, (_, i) => {
     contact: advisor,
   };
 });
-
-const PREFS = { type: 'Apartamento', rooms: 3, zone: 'Alta Vista', baths: 2, budget: [100000, 1000000] };
-
-const RECOMMENDATIONS = [
-  { id: 'r1', title: 'Casa en Alta Vista', specs: '3 Habs, 2 Baños, 1050 M²', matches: ['Zona', 'Presupuesto', 'Tipo', 'Baños', 'Hab.'], percent: 98, photo: HOUSE },
-  { id: 'r2', title: 'Casa en Alta Vista', specs: '3 Habs, 2 Baños, 1050 M²', matches: ['Zona', 'Presupuesto', 'Tipo'], percent: 60, photo: HOUSE },
-  { id: 'r3', title: 'Casa en Alta Vista', specs: '3 Habs, 2 Baños, 1050 M²', matches: ['Zona', 'Presupuesto', 'Tipo'], percent: 98, photo: HOUSE },
-];
-
-const HISTORY = Array.from({ length: 5 }, (_, i) => ({
-  id: `h${i + 1}`,
-  date: '15 Jun 2026',
-  time: '10:40 p.m.',
-  filters: PREFS,
-}));
-
-const prospect = (id, name, email, score) => ({
-  id,
-  name,
-  email,
-  phone: '+58 0444 999 9999',
-  photo: AVATAR,
-  score,
-  preferences: PREFS,
-  saved: ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7'],
-  recommendations: RECOMMENDATIONS,
-  history: HISTORY,
-});
-
-export const PROSPECTS = [
-  // También es la clienta de la demo (cliente@atlantis.com): su perfil y preferencias salen de aquí.
-  { ...prospect('jennifer-bloom', 'Jennifer Bloom', 'JenBloom@gmail.com', 94), photo: CONTACT_PHOTO },
-  prospect('carlos-medina', 'Carlos Medina', 'cmedina@gmail.com', 68),
-  prospect('ana-rojas', 'Ana Rojas', 'anarojas@gmail.com', 30),
-];

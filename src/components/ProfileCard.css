@@ -75,3 +75,13 @@
     align-items: center;
   }
 }
+
+.c-profile-card__link {
+  color: inherit;
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.c-profile-card__link:hover {
+  color: var(--color-navy);
+}

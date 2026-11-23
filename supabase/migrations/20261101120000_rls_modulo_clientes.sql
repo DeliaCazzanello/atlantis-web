@@ -88,7 +88,7 @@ create trigger al_cambiar_correo
   execute function private.sincronizar_correo_usuario();
 
 -- Usuarios que ya existían en Auth antes del trigger: se les crea su fila como clientes.
--- Las filas existentes no se tocan. Revisa después si alguno debía ser asesor (rol = 2).
+-- Las filas existentes no se tocan. Si alguno debía ser asesor, cambia su rol a 2.
 insert into public.usuario (id, nombre, correo, telefono, whatsapp, rol)
 select
   u.id,

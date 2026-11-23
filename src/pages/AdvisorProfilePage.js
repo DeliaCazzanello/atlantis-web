@@ -7,10 +7,12 @@ import ProfileCard from '../components/ProfileCard';
 import PillTabs from '../components/PillTabs';
 import PropertyCard from '../components/PropertyCard';
 import Icon from '../components/Icon';
+import ConfirmDialog from '../components/ConfirmDialog';
 import Modal from '../components/Modal';
 import PropertyForm, { propertyToForm } from '../components/PropertyForm';
 import useAsync from '../hooks/useAsync';
 import { getAdvisorProfile } from '../services/properties';
+import { createProperty, deactivateProperty, updateProperty } from '../services/propertyActions';
 import { getMyProfile } from '../services/users';
 import './AdvisorProfilePage.css';
 
@@ -24,33 +26,47 @@ export default function AdvisorProfilePage({ user }) {
   const [filter, setFilter] = useState('todos');
   // Datos del perfil: reales, desde public.usuario.
   const me = useAsync(() => getMyProfile(user.id), [user.id]);
-  // shortcut: los inmuebles aún salen de los datos de prueba; pasar a inmueble/inmueble_modalidad filtrando por id_asesor.
-  const state = useAsync(getAdvisorProfile, []);
+  const [version, setVersion] = useState(0); // recarga la lista
+  const state = useAsync(() => getAdvisorProfile(user.id), [user.id, version]);
   const { state: navState } = useLocation();
   const [formOpen, setFormOpen] = useState(false);
   const [editing, setEditing] = useState(null); // inmueble en edición
-  const [deleting, setDeleting] = useState(null); // inmueble por eliminar
+  const [deleting, setDeleting] = useState(null); // inmueble por desactivar
+  const [deleteError, setDeleteError] = useState('');
+  const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState(navState?.notice ?? '');
   const closeForm = useCallback(() => setFormOpen(false), []);
   const closeEdit = useCallback(() => setEditing(null), []);
-  const closeDelete = useCallback(() => setDeleting(null), []);
+  const closeDelete = useCallback(() => { setDeleting(null); setDeleteError(''); }, []);
 
-  // shortcut: solo interfaz. Al conectar Supabase:
-  // registrar → insert en inmueble (id_asesor = user.id) + inmueble_modalidad, y fotos comprimidas a Storage;
-  // editar → update del inmueble y reemplazo de sus modalidades; eliminar → delete (modalidades y fotos incluidas).
-  function handleRegister(payload) {
+  // Si falla, el error sale en el formulario o el diálogo.
+  async function handleRegister(payload) {
+    await createProperty(user.id, payload);
     setFormOpen(false);
-    setNotice(`Vista previa: "${payload.titulo}" aún no se guarda; el registro se conectará a la base de datos.`);
+    setNotice(`"${payload.titulo}" se registró correctamente.`);
+    setVersion((v) => v + 1);
   }
 
-  function handleEdit(payload) {
+  async function handleEdit(payload) {
+    await updateProperty(user.id, editing, payload);
     setEditing(null);
-    setNotice(`Vista previa: los cambios de "${payload.titulo}" aún no se guardan; la edición se conectará a la base de datos.`);
+    setNotice(`Se guardaron los cambios de "${payload.titulo}".`);
+    setVersion((v) => v + 1);
   }
 
-  function handleDelete() {
-    setNotice(`Vista previa: "${titleOf(deleting)}" aún no se elimina; la eliminación se conectará a la base de datos.`);
-    setDeleting(null);
+  // Se desactiva, no se borra (negociaciones y favoritos lo referencian).
+  async function handleDelete() {
+    setBusy(true);
+    setDeleteError('');
+    try {
+      await deactivateProperty(deleting);
+      setNotice(`"${titleOf(deleting)}" se desactivó y ya no aparece en el catálogo.`);
+      setDeleting(null);
+      setVersion((v) => v + 1);
+    } catch (err) {
+      setDeleteError(err.userMessage ?? 'No se pudo desactivar el inmueble. Revisa tu conexión e intenta de nuevo.');
+    }
+    setBusy(false);
   }
 
   return (
@@ -115,18 +131,18 @@ export default function AdvisorProfilePage({ user }) {
         </Modal>
       )}
       {deleting && (
-        <Modal title="Eliminar inmueble" onClose={closeDelete}>
-          <div className="c-advisor-page__confirm">
-            <p>
-              ¿Seguro que quieres eliminar <strong>{titleOf(deleting)}</strong>? Se quitará del catálogo y de las
-              recomendaciones de tus prospectos. Esta acción no se puede deshacer.
-            </p>
-            <div className="o-form-card__actions">
-              <button type="button" className="o-btn o-btn--ghost" onClick={closeDelete}>Cancelar</button>
-              <button type="button" className="o-btn o-btn--danger" onClick={handleDelete}>Eliminar inmueble</button>
-            </div>
-          </div>
-        </Modal>
+        <ConfirmDialog
+          title="Desactivar inmueble"
+          confirmLabel={busy ? 'Desactivando…' : 'Desactivar inmueble'}
+          danger
+          busy={busy}
+          error={deleteError}
+          onConfirm={handleDelete}
+          onCancel={closeDelete}
+        >
+          ¿Seguro que quieres desactivar <strong>{titleOf(deleting)}</strong>? Dejará de aparecer en el catálogo y en las
+          recomendaciones de tus prospectos. Sus negociaciones y comisiones se conservan, y puedes reactivarlo desde el panel del asesor.
+        </ConfirmDialog>
       )}
     </div>
   );

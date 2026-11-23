@@ -13,8 +13,17 @@
   flex-wrap: wrap;
   gap: 10px;
   margin: 0;
-  padding: 0;
+  padding: 10px;
+  border: 1px dashed var(--color-line);
+  border-radius: 8px;
   list-style: none;
+  transition: border-color 0.2s, background-color 0.2s;
+}
+
+/* Zona de soltar: se marca mientras se arrastran fotos encima */
+.c-property-form__photos.is-dragging {
+  border-color: var(--color-navy);
+  background: var(--color-navy-soft);
 }
 
 .c-property-form__photo {

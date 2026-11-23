@@ -159,7 +159,7 @@
 
 .c-property-card__stats {
   display: flex;
-  justify-content: space-between;
+  justify-content: space-evenly; /* con tres datos reparte; con uno o dos los centra */
   margin: 0;
   padding: 8px 0;
   border-block: 0.5px solid var(--color-line);

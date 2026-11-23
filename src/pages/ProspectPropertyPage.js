@@ -4,9 +4,9 @@ import { getProspectProfile } from '../services/prospects';
 import PropertyPage from './PropertyPage';
 
 // Detalle de un inmueble guardado por un prospecto, visto por el asesor desde el perfil del prospecto.
-export default function ProspectPropertyPage() {
+export default function ProspectPropertyPage({ user }) {
   const { prospectId } = useParams();
-  const prospect = useAsync(() => getProspectProfile(prospectId), [prospectId]);
+  const prospect = useAsync(() => getProspectProfile(user.id, prospectId), [user.id, prospectId]);
   const profilePath = `/prospectos/${prospectId}/guardados`;
   const name = prospect.data?.name;
   return (

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AsyncView from '../components/AsyncView';
+import ConfirmDialog from '../components/ConfirmDialog';
 import Divider from '../components/Divider';
 import PageNav from '../components/PageNav';
 import useAsync from '../hooks/useAsync';
@@ -29,12 +30,18 @@ function ChangePasswordForm({ email, profilePath }) {
   const [form, setForm] = useState({ current: '', next: '', confirm: '' });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const cancelConfirm = useCallback(() => setConfirming(false), []);
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
     const problem = validatePassword(form);
     setError(problem);
-    if (problem) return;
+    if (!problem) setConfirming(true);
+  }
+
+  async function save() {
+    setConfirming(false);
     setSaving(true);
     try {
       await changePassword(email, form.current, form.next);
@@ -70,17 +77,25 @@ function ChangePasswordForm({ email, profilePath }) {
           {saving ? 'Cambiando…' : 'Cambiar contraseña'}
         </button>
       </div>
+      {confirming && (
+        <ConfirmDialog title="Cambiar contraseña" confirmLabel="Cambiar contraseña" onConfirm={save} onCancel={cancelConfirm}>
+          ¿Seguro que quieres cambiar tu contraseña?
+        </ConfirmDialog>
+      )}
     </form>
   );
 }
 
 const PHONE = /^\+?[\d\s()-]{7,20}$/;
+// El WhatsApp del asesor se guarda como enlace para abrir el chat directo (wa.me o whatsapp.com).
+// Mismo formato que el panel de asesores (atlantis-dashboard), que comparte la columna usuario.whatsapp.
+const WHATSAPP_LINK = /^https:\/\/(wa\.me|(api\.)?whatsapp\.com)\/\S+$/i;
 
 const FIELDS = [
   { name: 'name', label: 'Nombre completo', type: 'text', autoComplete: 'name' },
   { name: 'phone', label: 'Teléfono (opcional)', type: 'tel', autoComplete: 'tel', placeholder: '+58 414 000 0000' },
   // WhatsApp es un dato de contacto de asesores; los clientes no lo tienen.
-  { name: 'whatsapp', label: 'WhatsApp (opcional)', type: 'tel', autoComplete: 'off', placeholder: '+58 414 000 0000', advisorOnly: true },
+  { name: 'whatsapp', label: 'Enlace de WhatsApp (opcional)', type: 'url', autoComplete: 'off', placeholder: 'https://wa.me/584140000000', advisorOnly: true },
   { name: 'email', label: 'Correo electrónico', type: 'email', autoComplete: 'email' },
 ];
 
@@ -88,7 +103,7 @@ const FIELDS = [
 function validate(form) {
   if (!form.name.trim()) return 'Escribe tu nombre.';
   if (form.phone.trim() && !PHONE.test(form.phone.trim())) return 'Escribe un teléfono válido, por ejemplo +58 414 000 0000.';
-  if (form.whatsapp?.trim() && !PHONE.test(form.whatsapp.trim())) return 'Escribe un WhatsApp válido, por ejemplo +58 414 000 0000.';
+  if (form.whatsapp?.trim() && !WHATSAPP_LINK.test(form.whatsapp.trim())) return 'Escribe un enlace de WhatsApp válido, por ejemplo https://wa.me/584140000000.';
   if (!/^\S+@\S+\.\S+$/.test(form.email.trim())) return 'Escribe un correo válido.';
   return '';
 }
@@ -105,16 +120,22 @@ function EditProfileForm({ user, profile, onUserChange, profilePath }) {
   });
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const cancelConfirm = useCallback(() => setConfirming(false), []);
+  const emailChanged = form.email.trim().toLowerCase() !== profile.email.toLowerCase();
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
     const problem = validate(form);
     setError(problem);
-    if (problem) return;
+    if (!problem) setConfirming(true);
+  }
+
+  async function save() {
+    setConfirming(false);
     setSaving(true);
     try {
       // Primero el correo: si ya está en uso, no se guarda nada a medias.
-      const emailChanged = form.email.trim().toLowerCase() !== profile.email.toLowerCase();
       if (emailChanged) await requestEmailChange(form.email);
       const updated = await updateMyProfile(user.id, form);
       onUserChange({ ...user, name: updated.name });
@@ -161,6 +182,12 @@ function EditProfileForm({ user, profile, onUserChange, profilePath }) {
           {saving ? 'Guardando…' : 'Guardar cambios'}
         </button>
       </div>
+      {confirming && (
+        <ConfirmDialog title="Guardar cambios" confirmLabel="Guardar cambios" onConfirm={save} onCancel={cancelConfirm}>
+          ¿Seguro que quieres guardar los cambios de tu información de contacto?
+          {emailChanged && <> Tu correo cambiará a <strong>{form.email.trim()}</strong> una vez que confirmes los enlaces que te enviaremos.</>}
+        </ConfirmDialog>
+      )}
     </form>
   );
 }

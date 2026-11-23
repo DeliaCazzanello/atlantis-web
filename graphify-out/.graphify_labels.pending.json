@@ -1,8 +1,12 @@
 {
   "0": "package.json",
-  "2": "App.js",
+  "2": "react-router-dom",
   "3": "ProspectProfilePage.js",
-  "4": "ProspectsPage.js",
+  "4": "lib.js",
   "5": "mock.js",
-  "6": "scripts"
+  "6": "App",
+  "7": "CatalogPage.js",
+  "10": "AdvisorProfilePage.js",
+  "11": "App.js",
+  "12": "PreferencesPage.js"
 }

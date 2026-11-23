@@ -1,9 +1,12 @@
-import { cleanup, fireEvent, render, screen, waitForElementToBeRemoved, within } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor, waitForElementToBeRemoved, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { changePassword, getCachedUser, getSession, login, logout, register, rememberUser } from './services/auth';
 import { getMyProfile, requestEmailChange, updateMyProfile } from './services/users';
 import { getPreferences, savePreferences } from './services/preferences';
+import { addFavorite, getFavoriteIds, getSavedProperties, removeFavorite } from './services/favorites';
+import { createProperty, deactivateProperty, updateProperty } from './services/propertyActions';
+import { PROPERTIES } from './data/mock';
 
 // El servicio real habla con Supabase; aquí se simula la sesión.
 jest.mock('./services/auth', () => ({
@@ -20,12 +23,72 @@ jest.mock('./services/auth', () => ({
 jest.mock('./services/users', () => ({ getMyProfile: jest.fn(), updateMyProfile: jest.fn(), requestEmailChange: jest.fn() }));
 jest.mock('./services/preferences', () => ({ getPreferences: jest.fn(), savePreferences: jest.fn() }));
 
+// El catálogo real viene de Supabase; las pruebas usan los datos de prueba con la misma forma.
+jest.mock('./services/properties', () => {
+  const { PROPERTIES } = require('./data/mock');
+  const { filterProperties } = require('./lib');
+  return {
+    getProperties: async ({ limit } = {}) => PROPERTIES.slice(0, limit),
+    getProperty: async (id) => PROPERTIES.find((p) => p.id === id) ?? null,
+    searchProperties: async (filters) => filterProperties(PROPERTIES, filters),
+    getAdvisorProfile: async () => ({ properties: PROPERTIES }),
+    getZones: async () => ['Alta Vista', 'Terrazas del Caroní', 'Villa Bolivia'],
+  };
+});
+jest.mock('./services/advisors', () => {
+  const { ADVISORS, PROPERTIES } = require('./data/mock');
+  return {
+    getAdvisors: async ({ limit } = {}) => ADVISORS.slice(0, limit),
+    getAdvisor: async (id) => {
+      const advisor = ADVISORS.find((a) => a.id === id);
+      return advisor ? { ...advisor, properties: PROPERTIES.filter((p) => p.advisorId === id) } : null;
+    },
+  };
+});
+
+jest.mock('./services/favorites', () => ({
+  getFavoriteIds: jest.fn(), getSavedProperties: jest.fn(), addFavorite: jest.fn(), removeFavorite: jest.fn(),
+}));
+
+jest.mock('./services/searches', () => ({ saveSearch: async () => {} }));
+
+jest.mock('./services/prospects', () => {
+  const { PROPERTIES } = require('./data/mock');
+  const { buildProspect } = require('./lib');
+  const jennifer = buildProspect(
+    { id: 'jennifer-bloom', name: 'Jennifer Bloom', email: 'jen@x.com', phone: '+58 414 1112233', photo: '/img/contact.jpg' },
+    {
+      prefs: { type: 'Casa', zone: 'Alta Vista', rooms: 3, baths: 2, budget: [100000, 1000000] },
+      favoriteIds: PROPERTIES.slice(0, 7).map((p) => p.id),
+      searches: [{ id: 'h1', date: '15 nov 2026', time: '10:40', filters: { type: 'Casa', zone: 'Alta Vista', rooms: 3, baths: 2, budget: [null, null] } }],
+    },
+    PROPERTIES,
+  );
+  return {
+    getProspects: async () => [jennifer],
+    getProspectProfile: async (advisorId, id) => (id === jennifer.id ? jennifer : null),
+  };
+});
+
+jest.mock('./services/propertyActions', () => ({ createProperty: jest.fn(), updateProperty: jest.fn(), deactivateProperty: jest.fn() }));
+
 const PREFS = { type: 'Apartamento', zone: 'Alta Vista', rooms: 3, baths: 2, budget: [100000, 1000000] };
 
 // CRA reinicia los mocks antes de cada prueba; por defecto el cliente aún no tiene preferencias.
 beforeEach(() => {
   getPreferences.mockResolvedValue(null);
+  // Por defecto el cliente tiene guardados los primeros 7 inmuebles.
+  getFavoriteIds.mockResolvedValue(PROPERTIES.slice(0, 7).map((p) => p.id));
+  getSavedProperties.mockResolvedValue(PROPERTIES.slice(0, 7));
+  addFavorite.mockResolvedValue();
+  createProperty.mockResolvedValue();
+  updateProperty.mockResolvedValue();
+  deactivateProperty.mockResolvedValue();
+  removeFavorite.mockResolvedValue();
 });
+
+// Confirma en el diálogo "¿Seguro…?" de encima.
+const confirm = (name) => fireEvent.click(within(screen.getAllByRole('dialog').at(-1)).getByRole('button', { name }));
 
 // Renderiza la app con la sesión dada y espera a que termine de verificarla.
 const renderAt = async (path, session = null) => {
@@ -37,6 +100,16 @@ const renderAt = async (path, session = null) => {
 test('sin sesión redirige al login', async () => {
   await renderAt('/prospectos');
   expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+});
+
+test('el inicio es público: el visitante lo ve con "Regístrate ahora" y sin marcadores; el asesor va a su módulo', async () => {
+  await renderAt('/inicio');
+  expect(await screen.findByRole('heading', { name: 'Encuentra tu inmueble deseado' })).toBeInTheDocument();
+  expect(screen.getAllByRole('link', { name: 'Regístrate ahora' }).length).toBeGreaterThan(0);
+  expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull();
+  cleanup();
+  await renderAt('/inicio', { id: 'a1', role: 'asesor', name: 'Ana Asesora' });
+  expect(await screen.findByText('Prospectos Priorizados')).toBeInTheDocument();
 });
 
 test('un cliente no puede entrar al módulo del asesor', async () => {
@@ -71,6 +144,8 @@ test('buscar desde el inicio muestra los resultados filtrados en el catálogo', 
   await renderAt('/inicio', { role: 'cliente', name: 'Jennifer Bloom' });
   fireEvent.change(screen.getByLabelText('Propiedad'), { target: { value: 'Casa' } });
   fireEvent.change(screen.getByLabelText('Zona'), { target: { value: 'Alta Vista' } });
+  fireEvent.change(screen.getByLabelText('Habitaciones'), { target: { value: '3' } });
+  fireEvent.change(screen.getByLabelText('Baños'), { target: { value: '2' } });
   fireEvent.click(screen.getByRole('button', { name: /Buscar/ }));
   const results = (await screen.findByRole('heading', { name: 'Resultados de búsqueda' })).closest('section');
   expect(within(results).getByRole('list', { name: 'Filtros aplicados' })).toHaveTextContent('CasaAlta Vista3+ Hab.2+ Baños');
@@ -89,6 +164,18 @@ test('la tarjeta abre el detalle y "Volver" regresa a la búsqueda de origen', a
   expect(screen.getByRole('button', { name: 'Ver foto 3 de 4' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('link', { name: /Volver a Inmuebles/ }));
   expect(await screen.findByRole('list', { name: 'Filtros aplicados' })).toHaveTextContent('Casa');
+});
+
+test('la zona es un buscador: sugiere las registradas y corrige tildes y mayúsculas al salir', async () => {
+  await renderAt('/inmuebles', { role: 'cliente', name: 'Jennifer Bloom' });
+  const zona = screen.getByLabelText('Zona');
+  fireEvent.focus(zona);
+  fireEvent.change(zona, { target: { value: 'caroni' } });
+  expect(await screen.findByRole('option', { name: 'Terrazas del Caroní' })).toBeInTheDocument();
+  expect(screen.queryByRole('option', { name: 'Alta Vista' })).toBeNull();
+  fireEvent.change(zona, { target: { value: 'villa bolivia' } });
+  fireEvent.blur(zona);
+  expect(zona).toHaveValue('Villa Bolivia');
 });
 
 test('un inmueble inexistente muestra un aviso', async () => {
@@ -134,6 +221,35 @@ test('"Mi perfil" del navbar abre el perfil del cliente con preferencias y guard
   expect(screen.getByRole('heading', { name: 'Mis Inmuebles Guardados (7)' })).toBeInTheDocument();
 });
 
+test('el marcador guarda y quita un inmueble, y la lista de guardados lo refleja', async () => {
+  getFavoriteIds.mockResolvedValue([]);
+  getSavedProperties.mockResolvedValue([]);
+  await renderAt('/inicio', { id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
+  const [first] = await screen.findAllByRole('button', { name: 'Guardar' });
+  expect(first).toHaveAttribute('aria-pressed', 'false');
+  fireEvent.click(first);
+  expect(first).toHaveAttribute('aria-pressed', 'true');
+  expect(addFavorite).toHaveBeenCalledWith('p1');
+  fireEvent.click(first);
+  expect(screen.getByRole('dialog', { name: 'Quitar de guardados' })).toHaveTextContent('¿Seguro que quieres quitar Casa en Alta Vista de tus inmuebles guardados?');
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancelar' }));
+  expect(first).toHaveAttribute('aria-pressed', 'true');
+  expect(removeFavorite).not.toHaveBeenCalled();
+  fireEvent.click(first);
+  confirm('Quitar de guardados');
+  expect(first).toHaveAttribute('aria-pressed', 'false');
+  expect(removeFavorite).toHaveBeenCalledWith('p1');
+});
+
+test('si la base falla al guardar, el marcador vuelve a su estado', async () => {
+  getFavoriteIds.mockResolvedValue([]);
+  addFavorite.mockRejectedValue(new Error('x'));
+  await renderAt('/inicio', { id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
+  const [first] = await screen.findAllByRole('button', { name: 'Guardar' });
+  fireEvent.click(first);
+  await waitFor(() => expect(first).toHaveAttribute('aria-pressed', 'false'));
+});
+
 const CLIENTE = { id: 'u1', email: 'jen@x.com', role: 'cliente', name: 'Jennifer Bloom' };
 
 test('iniciar sesión lleva al inicio del rol; un error de Supabase se muestra', async () => {
@@ -174,6 +290,8 @@ test('el registro valida antes de enviar y avisa si hay que confirmar el correo'
 test('mi perfil muestra los datos reales del usuario y estados vacíos si aún no tiene actividad', async () => {
   getMyProfile.mockResolvedValue({ name: 'Lucía Pérez', email: 'lucia@x.com', phone: '+58 414 0001122', whatsapp: null });
   getPreferences.mockResolvedValue(null);
+  getFavoriteIds.mockResolvedValue([]);
+  getSavedProperties.mockResolvedValue([]);
   await renderAt('/perfil', { id: 'u9', role: 'cliente', name: 'Lucía Pérez' });
   const card = (await screen.findByRole('heading', { name: 'Lucía Pérez', level: 1 })).closest('section');
   expect(card).toHaveTextContent('lucia@x.com');
@@ -202,6 +320,8 @@ test('editar preferencias valida el presupuesto, guarda y vuelve al perfil', asy
 
   fireEvent.change(screen.getByLabelText('Presupuesto mínimo'), { target: { value: '150000' } });
   fireEvent.click(screen.getByRole('button', { name: 'Guardar preferencias' }));
+  expect(savePreferences).not.toHaveBeenCalled(); // antes pide confirmar
+  confirm('Guardar preferencias');
   expect(await screen.findByText('Tus preferencias se guardaron.')).toBeInTheDocument();
   expect(savePreferences).toHaveBeenCalledWith('u1', {
     type: 'Apartamento', zone: 'Castillito', rooms: 3, baths: null, budget: [150000, 1000000],
@@ -221,7 +341,7 @@ test('con un usuario guardado muestra su módulo al instante, sin esperar a Supa
 test('si Supabase dice que la sesión terminó, sale del módulo aunque hubiera usuario guardado', async () => {
   getCachedUser.mockReturnValue({ id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
   getSession.mockResolvedValue(null);
-  render(<MemoryRouter initialEntries={['/inicio']}><App /></MemoryRouter>);
+  render(<MemoryRouter initialEntries={['/asesores']}><App /></MemoryRouter>);
   expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
 });
 
@@ -251,6 +371,8 @@ test('editar perfil guarda nombre y teléfono, pide confirmar el correo nuevo y 
   fireEvent.change(screen.getByLabelText('Teléfono (opcional)'), { target: { value: '' } });
   fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'nuevo@x.com' } });
   fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  expect(screen.getByRole('dialog')).toHaveTextContent('Tu correo cambiará a nuevo@x.com');
+  confirm('Guardar cambios');
 
   expect(await screen.findByRole('status')).toHaveTextContent('confirma el enlace que te enviamos a esa dirección y también el que llegó a tu correo actual');
   expect(order).toEqual(['correo', 'perfil']);
@@ -263,14 +385,17 @@ test('si el correo nuevo ya existe no se guarda nada y se muestra el motivo', as
   await openEditProfile();
   fireEvent.change(screen.getByLabelText('Correo electrónico'), { target: { value: 'otro@x.com' } });
   fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  confirm('Guardar cambios');
   expect(await screen.findByRole('alert')).toHaveTextContent('Ese correo ya está registrado');
   expect(updateMyProfile).not.toHaveBeenCalled();
 });
 
-test('sin cambiar el correo no se pide confirmación', async () => {
+test('sin cambiar el correo se confirma el guardado y no se pide cambio de correo', async () => {
   updateMyProfile.mockResolvedValue(ME);
   await openEditProfile();
   fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  expect(screen.getByRole('dialog')).not.toHaveTextContent('Tu correo cambiará');
+  confirm('Guardar cambios');
   expect(await screen.findByRole('status')).toHaveTextContent('Tu perfil se actualizó.');
   expect(requestEmailChange).not.toHaveBeenCalled();
 });
@@ -290,19 +415,20 @@ test('cambiar contraseña valida, usa el correo de la cuenta y vuelve con aviso'
 
   fill('Repite la nueva contraseña', 'nueva1');
   submit();
+  confirm('Cambiar contraseña');
   expect(await screen.findByRole('status')).toHaveTextContent('Tu contraseña se cambió.');
   expect(changePassword).toHaveBeenCalledWith('jen@x.com', 'vieja1', 'nueva1');
 });
 
 test('mi perfil del asesor muestra sus datos reales, con cargo y WhatsApp', async () => {
-  getMyProfile.mockResolvedValue({ name: 'Ana Asesora', email: 'asesor@atlantis.com', phone: '+58 414 5550000', whatsapp: '+58 412 5550000' });
+  getMyProfile.mockResolvedValue({ name: 'Ana Asesora', email: 'asesor@atlantis.com', phone: '+58 414 5550000', whatsapp: 'https://wa.me/584125550000' });
   await renderAt('/mis-inmuebles', { id: 'a1', role: 'asesor', name: 'Ana Asesora' });
   const card = (await screen.findByRole('heading', { name: 'Ana Asesora', level: 1 })).closest('section');
   expect(card).toHaveTextContent('Asesor Inmobiliario en Atlantis Bienes Raíces');
-  expect(card).toHaveTextContent('+58 412 5550000');
+  expect(within(card).getByRole('link', { name: 'Escribir por WhatsApp' })).toHaveAttribute('href', 'https://wa.me/584125550000');
   expect(card).toHaveTextContent('asesor@atlantis.com');
   expect(getMyProfile).toHaveBeenCalledWith('a1');
-  expect(screen.queryByText('Liobel Henríquez')).toBeNull(); // ya no sale del dato de prueba
+  expect(screen.queryByText('Liobel Henríquez')).toBeNull(); // no sale del dato de prueba
 });
 
 const ASESOR = { id: 'a1', role: 'asesor', name: 'Ana Asesora' };
@@ -318,17 +444,22 @@ test('la tarjeta del prospecto abre su perfil y sus guardados no muestran el bot
 });
 
 test('el asesor edita su perfil incluido el WhatsApp y vuelve a Mi perfil', async () => {
-  getMyProfile.mockResolvedValue({ name: 'Ana Asesora', email: 'asesor@atlantis.com', phone: '', whatsapp: '+58 412 5550000' });
+  getMyProfile.mockResolvedValue({ name: 'Ana Asesora', email: 'asesor@atlantis.com', phone: '', whatsapp: 'https://wa.me/584125550000' });
   updateMyProfile.mockImplementation(async (id, f) => ({ name: f.name, email: f.email, phone: f.phone, whatsapp: f.whatsapp }));
   await renderAt('/mis-inmuebles', ASESOR);
   fireEvent.click(await screen.findByRole('link', { name: 'Editar perfil' }));
-  const whatsapp = await screen.findByLabelText('WhatsApp (opcional)');
-  expect(whatsapp).toHaveValue('+58 412 5550000');
+  const whatsapp = await screen.findByLabelText('Enlace de WhatsApp (opcional)');
+  expect(whatsapp).toHaveValue('https://wa.me/584125550000');
+  // Un número suelto ya no vale: debe ser el enlace del chat.
   fireEvent.change(whatsapp, { target: { value: '+58 414 9990000' } });
   fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  expect(await screen.findByRole('alert')).toHaveTextContent('enlace de WhatsApp válido');
+  fireEvent.change(whatsapp, { target: { value: 'https://wa.me/584149990000' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar cambios' }));
+  confirm('Guardar cambios');
   expect(await screen.findByRole('status')).toHaveTextContent('Tu perfil se actualizó.');
   expect(screen.getByRole('heading', { name: 'Mis Inmuebles (15)' })).toBeInTheDocument();
-  expect(updateMyProfile).toHaveBeenCalledWith('a1', expect.objectContaining({ whatsapp: '+58 414 9990000' }));
+  expect(updateMyProfile).toHaveBeenCalledWith('a1', expect.objectContaining({ whatsapp: 'https://wa.me/584149990000' }));
 });
 
 test('el editar perfil del cliente no muestra WhatsApp', async () => {
@@ -362,10 +493,22 @@ test('el modal de registrar inmueble muestra precios según la operación, valid
   fireEvent.click(within(dialog).getByRole('button', { name: 'Quitar foto 1' }));
   expect(within(dialog).queryByAltText('Foto 1')).toBeNull();
 
+  // Arrastrar y soltar: entra la imagen, el PDF no.
+  const pdf = new File(['x'], 'plano.pdf', { type: 'application/pdf' });
+  fireEvent.drop(within(dialog).getByRole('list'), { dataTransfer: { files: [file, pdf] } });
+  expect(within(dialog).getByAltText('Foto 1')).toHaveAttribute('src', 'blob:sala.jpg');
+  expect(within(dialog).queryByAltText('Foto 2')).toBeNull();
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Quitar foto 1' }));
+
+  // Pegar con Ctrl+V desde un campo de texto también agrega la imagen.
+  fireEvent.paste(within(dialog).getByLabelText('Título'), { clipboardData: { files: [file] } });
+  expect(within(dialog).getByAltText('Foto 1')).toHaveAttribute('src', 'blob:sala.jpg');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Quitar foto 1' }));
+
   const fill = (label, value) => fireEvent.change(within(dialog).getByLabelText(label), { target: { value } });
   fill('Título', 'Casa con piscina');
   fill('Ubicación', 'Alta Vista');
-  fill('Metros cuadrados', '1250');
+  fill('Metros cuadrados (opcional)', '1250');
   fill('Precio de venta ($)', '100.000');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar inmueble' }));
   expect(within(dialog).getByRole('alert')).toHaveTextContent('precio de alquiler');
@@ -373,8 +516,12 @@ test('el modal de registrar inmueble muestra precios según la operación, valid
   fill('Precio de alquiler ($/mes)', '500');
   expect(within(dialog).getByLabelText('Precio de venta ($)')).toHaveValue('100.000');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar inmueble' }));
+  expect(await screen.findByText('"Casa con piscina" se registró correctamente.')).toBeInTheDocument();
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(screen.getByRole('status')).toHaveTextContent('"Casa con piscina" aún no se guarda');
+  expect(createProperty).toHaveBeenCalledWith('a1', expect.objectContaining({
+    titulo: 'Casa con piscina', ubicacion: 'Alta Vista', metros_cuadrados: 1250,
+    modalidades: [{ tipo_operacion: 'venta', precio: 100000 }, { tipo_operacion: 'alquiler', precio: 500 }],
+  }));
   expect(open).toHaveFocus(); // el foco vuelve al botón que abrió el modal
 
   fireEvent.click(open);
@@ -402,23 +549,43 @@ test('el menú "···" de un inmueble abre la edición con sus datos y la confi
   expect(within(editDialog).getByLabelText('Título')).toHaveValue('Casa en Alta Vista');
   expect(within(editDialog).getByLabelText('Operación')).toHaveValue('alquiler');
   expect(within(editDialog).getByLabelText('Precio de alquiler ($/mes)')).toHaveValue('500');
-  expect(within(editDialog).getByLabelText('Metros cuadrados')).toHaveValue('1250');
+  expect(within(editDialog).getByLabelText('Metros cuadrados (opcional)')).toHaveValue('1250');
   expect(within(editDialog).getAllByRole('img', { name: /Foto \d/ })).toHaveLength(4);
   fireEvent.click(within(editDialog).getByRole('button', { name: 'Guardar cambios' }));
+  expect(screen.getByRole('dialog', { name: 'Guardar cambios' })).toHaveTextContent('¿Seguro que quieres guardar los cambios de Casa en Alta Vista?');
+  expect(updateProperty).not.toHaveBeenCalled();
+  confirm('Guardar cambios');
+  expect(await screen.findByText('Se guardaron los cambios de "Casa en Alta Vista".')).toBeInTheDocument();
   expect(screen.queryByRole('dialog')).toBeNull();
-  expect(screen.getByRole('status')).toHaveTextContent('los cambios de "Casa en Alta Vista" aún no se guardan');
+  expect(updateProperty).toHaveBeenCalledWith('a1', expect.objectContaining({ id: 'p1' }), expect.objectContaining({ titulo: 'Casa en Alta Vista' }));
 
-  // Eliminar: pide confirmación; Cancelar no hace nada.
+  // Desactivar: pide confirmación; Cancelar no hace nada.
   fireEvent.click(options);
-  fireEvent.click(within(card).getByRole('menuitem', { name: 'Eliminar' }));
-  const deleteDialog = screen.getByRole('dialog', { name: 'Eliminar inmueble' });
-  expect(deleteDialog).toHaveTextContent('¿Seguro que quieres eliminar Casa en Alta Vista?');
+  fireEvent.click(within(card).getByRole('menuitem', { name: 'Desactivar' }));
+  const deleteDialog = screen.getByRole('dialog', { name: 'Desactivar inmueble' });
+  expect(deleteDialog).toHaveTextContent('¿Seguro que quieres desactivar Casa en Alta Vista?');
   fireEvent.click(within(deleteDialog).getByRole('button', { name: 'Cancelar' }));
   expect(screen.queryByRole('dialog')).toBeNull();
   fireEvent.click(options);
-  fireEvent.click(within(card).getByRole('menuitem', { name: 'Eliminar' }));
-  fireEvent.click(screen.getByRole('button', { name: 'Eliminar inmueble' }));
-  expect(screen.getByRole('status')).toHaveTextContent('"Casa en Alta Vista" aún no se elimina');
+  fireEvent.click(within(card).getByRole('menuitem', { name: 'Desactivar' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Desactivar inmueble' }));
+  expect(await screen.findByText('"Casa en Alta Vista" se desactivó y ya no aparece en el catálogo.')).toBeInTheDocument();
+  expect(deactivateProperty).toHaveBeenCalledWith(expect.objectContaining({ id: 'p1' }));
+});
+
+test('si la base rechaza el registro, el error se muestra en el formulario y no se cierra', async () => {
+  getMyProfile.mockResolvedValue({ name: 'Ana Asesora', email: 'asesor@atlantis.com' });
+  createProperty.mockRejectedValue(new Error('x'));
+  await renderAt('/mis-inmuebles', ASESOR);
+  fireEvent.click(await screen.findByRole('button', { name: /Registrar inmueble/ }));
+  const dialog = screen.getByRole('dialog', { name: 'Registrar inmueble' });
+  const fill = (label, value) => fireEvent.change(within(dialog).getByLabelText(label), { target: { value } });
+  fill('Título', 'Casa con piscina');
+  fill('Ubicación', 'Alta Vista');
+  fill('Precio de venta ($)', '100000');
+  fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar inmueble' }));
+  expect(await within(dialog).findByRole('alert')).toHaveTextContent('No se pudo guardar el inmueble');
+  expect(within(dialog).getByRole('button', { name: 'Registrar inmueble' })).toBeEnabled();
 });
 
 test('en Mis Inmuebles la tarjeta y "Ver Más" abren el detalle del asesor, sin acciones del cliente', async () => {
@@ -457,7 +624,7 @@ test('un inmueble guardado del prospecto abre su detalle con migas del prospecto
 
 test('el botón rápido del navbar cierra la sesión, para cliente y asesor', async () => {
   for (const session of [{ id: 'u1', role: 'cliente', name: 'Jennifer Bloom' }, ASESOR]) {
-    await renderAt(session.role === 'asesor' ? '/prospectos' : '/inicio', session);
+    await renderAt(session.role === 'asesor' ? '/prospectos' : '/asesores', session);
     const header = await screen.findByRole('banner');
     fireEvent.click(within(header).getByRole('button', { name: 'Cerrar sesión' }));
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();

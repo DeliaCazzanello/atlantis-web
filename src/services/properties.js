@@ -1,19 +1,60 @@
-import { ADVISOR, PROPERTIES } from '../data/mock';
-import { filterProperties } from '../lib';
+import supabase from '../supabase/client';
+import { filterProperties, uniqueZones } from '../lib';
+import { ADVISOR_COLUMNS, toAdvisor, toProperty } from './mappers';
 
-export async function getProperties({ limit } = {}) {
-  return PROPERTIES.slice(0, limit);
+// Catálogo: operaciones aún disponibles (las apartadas, vendidas o alquiladas no se ofrecen), con su asesor.
+// !inner deja fuera los inmuebles sin ninguna operación disponible; uno alquilado que sigue en venta
+// sale solo en venta. Los asesores van en otra consulta: no hay relación declarada.
+const AVAILABLE = 'Disponible';
+
+export async function fetchProperties({ limit, advisorId, id, ids } = {}) {
+  let query = supabase
+    .from('inmueble')
+    .select('*, inmueble_modalidad!inner(tipo_operacion, precio, estado_comercial)')
+    .eq('activo', true)
+    .eq('inmueble_modalidad.estado_comercial', AVAILABLE)
+    .order('id', { ascending: false });
+  if (advisorId) query = query.eq('id_asesor', advisorId);
+  if (id) query = query.eq('id', id);
+  if (ids) query = query.in('id', ids);
+  if (limit) query = query.limit(limit);
+  const { data: rows, error } = await query;
+  if (error) throw error;
+
+  const advisorIds = [...new Set(rows.map((r) => r.id_asesor))];
+  const { data: users, error: usersError } = advisorIds.length
+    ? await supabase.from('usuario').select(ADVISOR_COLUMNS).in('id', advisorIds)
+    : { data: [] };
+  if (usersError) throw usersError;
+  const advisors = new Map(users.map((u) => [u.id, toAdvisor(u)]));
+  return rows.map((r) => toProperty(r, advisors));
 }
 
+// Zonas de los inmuebles del catálogo (mismo criterio que fetchProperties).
+// shortcut: una fila por inmueble; pasar a vista o RPC si crece.
+export async function getZones() {
+  const { data, error } = await supabase
+    .from('inmueble')
+    .select('ubicacion, inmueble_modalidad!inner(estado_comercial)')
+    .eq('activo', true)
+    .eq('inmueble_modalidad.estado_comercial', AVAILABLE);
+  if (error) throw error;
+  return uniqueZones(data.map((r) => r.ubicacion));
+}
+
+export const getProperties = (options) => fetchProperties(options);
+
 export async function getProperty(id) {
-  return PROPERTIES.find((p) => p.id === id) ?? null;
+  if (!/^\d+$/.test(id)) return null; // un id no numérico no existe
+  return (await fetchProperties({ id }))[0] ?? null;
 }
 
 // filters: { tipo, zona, hab, banos, min, max }, tal como vienen en la URL de búsqueda.
+// shortcut: filtra en el navegador; pasar a la consulta si crece.
 export async function searchProperties(filters) {
-  return filterProperties(PROPERTIES, filters);
+  return filterProperties(await fetchProperties(), filters);
 }
 
-export async function getAdvisorProfile() {
-  return { ...ADVISOR, properties: PROPERTIES };
+export async function getAdvisorProfile(advisorId) {
+  return { properties: await fetchProperties({ advisorId }) };
 }

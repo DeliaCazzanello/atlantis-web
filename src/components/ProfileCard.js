@@ -2,9 +2,10 @@ import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import './ProfileCard.css';
 
+// link: el dato es un enlace y se muestra con ese texto (el WhatsApp del asesor es un enlace wa.me).
 const CONTACT_LINES = [
   { key: 'phone', icon: 'phone', label: 'Teléfono' },
-  { key: 'whatsapp', icon: 'whatsapp', label: 'WhatsApp' },
+  { key: 'whatsapp', icon: 'whatsapp', label: 'WhatsApp', link: 'Escribir por WhatsApp' },
   { key: 'email', icon: 'mail', label: 'Correo' },
 ];
 
@@ -25,7 +26,10 @@ export default function ProfileCard({ person, editTo }) {
         {person.title && <p className="c-profile-card__role">{person.title}</p>}
         {CONTACT_LINES.filter((l) => person[l.key]).map((l) => (
           <p key={l.key} className="o-icon-text c-profile-card__line">
-            <Icon name={l.icon} size={18} /> <span className="u-sr-only">{l.label}: </span>{person[l.key]}
+            <Icon name={l.icon} size={18} />
+            {l.link
+              ? <a className="c-profile-card__link" href={person[l.key]} target="_blank" rel="noopener noreferrer">{l.link}</a>
+              : <><span className="u-sr-only">{l.label}: </span>{person[l.key]}</>}
           </p>
         ))}
       </div>

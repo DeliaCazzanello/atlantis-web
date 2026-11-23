@@ -1,11 +1,13 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import AsyncView from '../components/AsyncView';
+import ConfirmDialog from '../components/ConfirmDialog';
 import Divider from '../components/Divider';
 import PageNav from '../components/PageNav';
 import SelectField from '../components/SelectField';
+import ZoneField from '../components/ZoneField';
 import useAsync from '../hooks/useAsync';
-import { PROPERTY_TYPES, ZONES } from '../lib';
+import { PROPERTY_TYPES } from '../lib';
 import { getPreferences, savePreferences } from '../services/preferences';
 
 const ANY = ['', 'Cualquiera'];
@@ -13,7 +15,7 @@ const toOptions = (values) => [ANY, ...values.map((v) => [String(v), String(v)])
 
 const SELECTS = [
   { name: 'type', label: 'Tipo de propiedad', options: toOptions(PROPERTY_TYPES) },
-  { name: 'zone', label: 'Zona de interés', options: toOptions(ZONES) },
+  { name: 'zone', label: 'Zona de interés' }, // ZoneField
   { name: 'rooms', label: 'Habitaciones', options: toOptions([1, 2, 3, 4, 5]) },
   { name: 'baths', label: 'Baños', options: toOptions([1, 2, 3, 4]) },
 ];
@@ -39,13 +41,22 @@ function PreferencesForm({ user, initial }) {
   const [form, setForm] = useState(() => toForm(initial));
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const cancelConfirm = useCallback(() => setConfirming(false), []);
   const set = (name, value) => setForm((f) => ({ ...f, [name]: value }));
 
-  async function handleSubmit(e) {
+  function handleSubmit(e) {
     e.preventDefault();
     const [min, max] = [Number(form.min) || null, Number(form.max) || null];
     if (min && max && min > max) return setError('El presupuesto mínimo no puede ser mayor que el máximo.');
     setError('');
+    if (initial) setConfirming(true); // cambiar las existentes pide confirmación; guardarlas por primera vez no
+    else save();
+  }
+
+  async function save() {
+    setConfirming(false);
+    const [min, max] = [Number(form.min) || null, Number(form.max) || null];
     setSaving(true);
     try {
       await savePreferences(user.id, {
@@ -62,7 +73,9 @@ function PreferencesForm({ user, initial }) {
   return (
     <form className="o-card o-form-card" onSubmit={handleSubmit} noValidate>
       <div className="o-form-card__grid">
-        {SELECTS.map((f) => (
+        {SELECTS.map((f) => (f.name === 'zone' ? (
+          <ZoneField key={f.name} id="pref-zone" label={f.label} value={form.zone} onChange={(v) => set('zone', v)} />
+        ) : (
           <SelectField
             key={f.name}
             id={`pref-${f.name}`}
@@ -71,7 +84,7 @@ function PreferencesForm({ user, initial }) {
             value={form[f.name]}
             onChange={(v) => set(f.name, v)}
           />
-        ))}
+        )))}
         {BUDGET.map((f) => (
           <div key={f.name} className="o-field">
             <label className="o-field__label" htmlFor={`pref-${f.name}`}>{f.label}</label>
@@ -93,6 +106,11 @@ function PreferencesForm({ user, initial }) {
           {saving ? 'Guardando…' : 'Guardar preferencias'}
         </button>
       </div>
+      {confirming && (
+        <ConfirmDialog title="Guardar preferencias" confirmLabel="Guardar preferencias" onConfirm={save} onCancel={cancelConfirm}>
+          ¿Seguro que quieres cambiar tus preferencias? Las recomendaciones se calcularán con los nuevos valores.
+        </ConfirmDialog>
+      )}
     </form>
   );
 }

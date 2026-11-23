@@ -1,8 +1,8 @@
-import { formatPrice } from '../lib';
+import { budgetLabels, specLabels } from '../lib';
 import './SearchRow.css';
 
 export default function SearchRow({ search }) {
-  const { type, zone, baths, rooms, budget } = search.filters;
+  const chips = [...specLabels(search.filters), ...budgetLabels(...search.filters.budget)];
   return (
     <article className="o-card c-search-row">
       <p className="c-search-row__date">
@@ -10,12 +10,7 @@ export default function SearchRow({ search }) {
         <span>{search.time}</span>
       </p>
       <div className="o-chip-group c-search-row__chips">
-        <span className="o-chip">{type}</span>
-        <span className="o-chip">{zone}</span>
-        <span className="o-chip">{baths} Baños</span>
-        <span className="o-chip">{rooms} Hab.</span>
-        <span className="o-chip">{formatPrice(budget[0])}</span>
-        <span className="o-chip">{formatPrice(budget[1])}</span>
+        {chips.map((text) => <span key={text} className="o-chip">{text}</span>)}
       </div>
     </article>
   );

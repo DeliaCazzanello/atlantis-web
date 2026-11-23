@@ -374,13 +374,13 @@
   "supabase/migrations/20261101120000_rls_modulo_clientes.sql": {
     "mtime": 1793557326.008275,
     "seen": 1793571726.7486029,
-    "ast_hash": "3b1df243a75eb12e8f257360e4fb3807",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "supabase/migrations/20261101130000_preferencias_unica_por_cliente.sql": {
     "mtime": 1793559640.9270139,
     "seen": 1793571726.748605,
-    "ast_hash": "526d3da6f7fd45c2aab4dfeb6d002629",
+    "ast_hash": "",
     "semantic_hash": ""
   },
   "public/img/advisor.jpg": {

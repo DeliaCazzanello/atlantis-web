@@ -1,11 +1,11 @@
 import Icon from './Icon';
-import { scoreLevel, formatPrice } from '../lib';
+import { budgetLabels, scoreLevel, specLabels } from '../lib';
 import './ProspectCard.css';
 
 // Tarjeta lateral del perfil del prospecto.
 export default function ProspectCard({ prospect }) {
   const level = scoreLevel(prospect.score);
-  const { type, rooms, zone, baths, budget } = prospect.preferences;
+  const budget = budgetLabels(...prospect.preferences.budget);
   return (
     <aside className="o-card c-prospect-card">
       <div className="c-prospect-card__header">
@@ -23,14 +23,15 @@ export default function ProspectCard({ prospect }) {
 
       <h3 className="c-prospect-card__label">Preferencias</h3>
       <div className="o-chip-group o-chip-group--2col">
-        <span className="o-chip">{type}</span>
-        <span className="o-chip">{rooms} Hab.</span>
-        <span className="o-chip">{zone}</span>
-        <span className="o-chip">{baths} Baños</span>
+        {specLabels(prospect.preferences).map((text) => <span key={text} className="o-chip">{text}</span>)}
       </div>
 
-      <h3 className="c-prospect-card__label">Presupuesto:</h3>
-      <span className="o-chip">{formatPrice(budget[0])} - {formatPrice(budget[1])}</span>
+      {budget.length > 0 && (
+        <>
+          <h3 className="c-prospect-card__label">Presupuesto:</h3>
+          <span className="o-chip">{budget.join(' - ')}</span>
+        </>
+      )}
     </aside>
   );
 }

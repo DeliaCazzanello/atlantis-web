@@ -4,11 +4,14 @@ import Gallery from '../components/Gallery';
 import PageNav from '../components/PageNav';
 import { OPERATIONS } from '../components/PropertyCard';
 import useAsync from '../hooks/useAsync';
+import { useFavorites } from '../hooks/useFavorites';
 import { formatPrice } from '../lib';
 import { getProperty } from '../services/properties';
 import './PropertyPage.css';
 
 function PropertyDetail({ property: p, clientView }) {
+  const { has, toggle } = useFavorites();
+  const saved = has(p.id);
   const ops = OPERATIONS.filter((op) => p.prices[op.key] != null);
   const stats = [
     { icon: 'ruler', value: p.area, unit: 'M²' },
@@ -23,8 +26,8 @@ function PropertyDetail({ property: p, clientView }) {
       <div className="c-property-page__main">
         <Gallery photos={p.photos} alt={`${p.type} en ${p.location}`}>
           {clientView && (
-            <button type="button" className="c-property-page__save" aria-label="Guardar inmueble">
-              <img src="/img/icons/bookmark-solid.svg" alt="" width="32" height="32" />
+            <button type="button" className="c-property-page__save" aria-label="Guardar inmueble" aria-pressed={saved} onClick={() => toggle(p.id, p.title ?? `${p.type} en ${p.zone}`)}>
+              <img src={`/img/icons/bookmark-${saved ? 'lime' : 'solid'}.svg`} alt="" width="32" height="32" />
             </button>
           )}
         </Gallery>
@@ -45,7 +48,7 @@ function PropertyDetail({ property: p, clientView }) {
           </p>
 
           <ul className="c-property-page__stats">
-            {stats.map((s) => (
+            {stats.filter((s) => s.value != null).map((s) => (
               <li key={s.icon} className="c-property-page__stat">
                 <img src={`/img/icons/${s.icon}.svg`} alt="" width="20" height="20" />
                 <span>{s.value} <span className="c-property-page__unit">{s.unit}</span></span>

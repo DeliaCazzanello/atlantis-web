@@ -11,13 +11,3 @@
   margin-top: 20px;
 }
 
-.c-advisor-page__confirm {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.c-advisor-page__confirm p {
-  margin: 0;
-  line-height: 1.6;
-}

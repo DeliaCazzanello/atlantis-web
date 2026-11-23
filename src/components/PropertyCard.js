@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from './Icon';
 import useCardLink from '../hooks/useCardLink';
+import { useFavorites } from '../hooks/useFavorites';
 import { formatPrice } from '../lib';
 import './PropertyCard.css';
 
@@ -58,7 +59,7 @@ function OptionsMenu({ onEdit, onDelete }) {
         <ul ref={menu} className="c-property-card__menu" role="menu">
           <li role="none"><button type="button" role="menuitem" onClick={() => choose(onEdit)}>Editar</button></li>
           <li role="none">
-            <button type="button" role="menuitem" className="c-property-card__menu-danger" onClick={() => choose(onDelete)}>Eliminar</button>
+            <button type="button" role="menuitem" className="c-property-card__menu-danger" onClick={() => choose(onDelete)}>Desactivar</button>
           </li>
         </ul>
       )}
@@ -84,6 +85,8 @@ function ContactInfo({ contact }) {
 // onEdit / onDelete: acciones del menú "···" en la tarjeta del asesor.
 export default function PropertyCard({ property, showContact = false, linkTo, clientView = true, onEdit, onDelete }) {
   const { state: linkState, onClick } = useCardLink(linkTo);
+  const { enabled, has, toggle } = useFavorites();
+  const saved = has(property.id);
   const ops = OPERATIONS.filter((op) => property.prices[op.key] != null);
 
   const stats = [
@@ -100,9 +103,9 @@ export default function PropertyCard({ property, showContact = false, linkTo, cl
             <span key={op.key} className={`o-badge o-badge--plain o-badge--${op.mod}`}>{op.label}</span>
           ))}
         </div>
-        {showContact ? clientView && (
-          <button type="button" className="c-property-card__action" aria-label="Guardar">
-            <img src="/img/icons/bookmark.svg" alt="" width="20" height="20" />
+        {showContact ? clientView && enabled && (
+          <button type="button" className="c-property-card__action" aria-label="Guardar" aria-pressed={saved} onClick={() => toggle(property.id, property.title ?? `${property.type} en ${property.zone}`)}>
+            <img src={`/img/icons/bookmark${saved ? '-lime' : ''}.svg`} alt="" width="20" height="20" />
           </button>
         ) : onEdit && <OptionsMenu onEdit={onEdit} onDelete={onDelete} />}
       </div>
@@ -128,7 +131,7 @@ export default function PropertyCard({ property, showContact = false, linkTo, cl
         </div>
 
         <ul className="c-property-card__stats">
-          {stats.map((s) => (
+          {stats.filter((s) => s.value != null).map((s) => (
             <li key={s.icon} className="c-property-card__stat">
               <img className="c-property-card__icon" src={`/img/icons/${s.icon}.svg`} alt="" width="16" height="16" />
               <span>{s.value} <span className="c-property-card__unit">{s.unit}</span></span>

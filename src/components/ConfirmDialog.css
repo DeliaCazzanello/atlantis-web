@@ -1,0 +1,10 @@
+.c-confirm {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.c-confirm p {
+  margin: 0;
+  line-height: 1.6;
+}

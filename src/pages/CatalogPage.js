@@ -7,9 +7,10 @@ import Hero from '../components/Hero';
 import PropertyCard from '../components/PropertyCard';
 import SearchForm from '../components/SearchForm';
 import useAsync from '../hooks/useAsync';
-import { budgetLabels, preferenceLabels } from '../lib';
+import { budgetLabels, preferenceLabels, recommendProperties } from '../lib';
 import { getPreferences } from '../services/preferences';
 import { getProperties, searchProperties } from '../services/properties';
+import { saveSearch } from '../services/searches';
 import './CatalogPage.css';
 
 const searchChips = (f) =>
@@ -29,13 +30,16 @@ export default function CatalogPage({ user }) {
   const query = params.toString();
   const filters = Object.fromEntries(params);
   const results = useAsync(() => (query ? searchProperties(filters) : Promise.resolve([])), [query]);
-  const recommended = useAsync(() => getProperties({ limit: 8 }), []);
+  const all = useAsync(getProperties, []);
   const prefs = useAsync(() => getPreferences(user.id), [user.id]);
   const resultsRef = useRef(null);
 
-  // Tras cada búsqueda lleva la vista a los resultados (jsdom no implementa scrollIntoView).
+  // Tras cada búsqueda la guarda en el historial y lleva la vista a los resultados (jsdom no implementa scrollIntoView).
   useEffect(() => {
-    if (query) resultsRef.current?.scrollIntoView?.({ behavior: 'smooth' });
+    if (!query) return;
+    resultsRef.current?.scrollIntoView?.({ behavior: 'smooth' });
+    // El historial es un extra: si falla el guardado, el cliente igual ve sus resultados.
+    saveSearch(Object.fromEntries(new URLSearchParams(query))).catch(() => {});
   }, [query]);
 
   return (
@@ -81,7 +85,28 @@ export default function CatalogPage({ user }) {
           <Link className="o-btn o-btn--ghost" to="/perfil/preferencias">Editar preferencias</Link>
         </div>
 
-        <AsyncView state={recommended}>{(list) => <PropertyGrid list={list} />}</AsyncView>
+        <AsyncView state={prefs}>
+          {(p) => (
+            <AsyncView state={all}>
+              {(list) => {
+                const picks = recommendProperties(list, p);
+                return picks.length ? <PropertyGrid list={picks} /> : (
+                  <p className="o-muted">
+                    {p ? 'Aún no hay inmuebles que coincidan con al menos dos de tus preferencias.' : 'Sin preferencias no podemos recomendarte inmuebles todavía.'}
+                  </p>
+                );
+              }}
+            </AsyncView>
+          )}
+        </AsyncView>
+      </section>
+
+      <section className="o-container o-section">
+        <div className="o-heading">
+          <h2 className="o-title">Todos los inmuebles</h2>
+          <Divider />
+        </div>
+        <AsyncView state={all}>{(list) => <PropertyGrid list={list} />}</AsyncView>
       </section>
     </>
   );

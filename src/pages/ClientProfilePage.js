@@ -6,9 +6,10 @@ import PageNav from '../components/PageNav';
 import ProfileCard from '../components/ProfileCard';
 import PropertyCard from '../components/PropertyCard';
 import useAsync from '../hooks/useAsync';
+import { useFavorites } from '../hooks/useFavorites';
 import { preferenceLabels } from '../lib';
 import { getPreferences } from '../services/preferences';
-import { getClientProfile } from '../services/prospects';
+import { getSavedProperties } from '../services/favorites';
 import { getMyProfile } from '../services/users';
 import './ClientProfilePage.css';
 
@@ -16,8 +17,8 @@ export default function ClientProfilePage({ user }) {
   // Datos de contacto: reales, desde public.usuario.
   const me = useAsync(() => getMyProfile(user.id), [user.id]);
   const prefs = useAsync(() => getPreferences(user.id), [user.id]);
-  // shortcut: los guardados aún salen de los datos de prueba (por nombre); pasar a la tabla favorito con el catálogo real.
-  const activity = useAsync(() => getClientProfile(user.name), [user.name]);
+  const saved = useAsync(getSavedProperties, []);
+  const { has } = useFavorites(); // quitar aquí lo saca de la lista
   const { state } = useLocation();
 
   return (
@@ -43,24 +44,25 @@ export default function ClientProfilePage({ user }) {
         </div>
       </section>
 
-      <AsyncView state={activity}>
-        {(c) => (
-          <>
+      <AsyncView state={saved}>
+        {(all) => {
+          const list = all.filter((p) => has(p.id));
+          return (
             <section className="c-client-profile__section">
               <div className="o-heading">
-                <h2 className="o-title">Mis Inmuebles Guardados ({c ? c.savedProperties.length : 0})</h2>
+                <h2 className="o-title">Mis Inmuebles Guardados ({list.length})</h2>
                 <Divider />
               </div>
-              {c?.savedProperties.length ? (
+              {list.length ? (
                 <div className="o-grid o-grid--4 o-grid--loose">
-                  {c.savedProperties.map((p) => <PropertyCard key={p.id} property={p} showContact linkTo={`/inmuebles/${p.id}`} />)}
+                  {list.map((p) => <PropertyCard key={p.id} property={p} showContact linkTo={`/inmuebles/${p.id}`} />)}
                 </div>
               ) : (
                 <p className="o-muted">Aún no has guardado inmuebles. Toca el marcador de una tarjeta para guardarla.</p>
               )}
             </section>
-          </>
-        )}
+          );
+        }}
       </AsyncView>
     </div>
   );

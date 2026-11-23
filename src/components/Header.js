@@ -54,6 +54,12 @@ export default function Header({ links = [], profileTo, onLogout }) {
               Mi perfil
             </NavLink>
           )}
+          {!profileTo && (
+            <>
+              <Link className="o-btn o-btn--ghost" to="/login">Iniciar sesión</Link>
+              <Link className="o-btn o-btn--lime" to="/registro">Regístrate ahora</Link>
+            </>
+          )}
           {onLogout && (
             <button type="button" className="o-btn o-btn--ghost c-header__logout" onClick={onLogout} aria-label="Cerrar sesión" title="Cerrar sesión">
               <Icon name="logout" size={16} />
