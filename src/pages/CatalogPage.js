@@ -25,22 +25,23 @@ function PropertyGrid({ list }) {
 }
 
 // Sin parámetros: catálogo con recomendados. Con ?tipo=…&zona=…: además, los resultados de esa búsqueda.
+// user es opcional: el visitante sin cuenta busca y ve el catálogo, pero sin recomendados ni historial.
 export default function CatalogPage({ user }) {
   const [params] = useSearchParams();
   const query = params.toString();
   const filters = Object.fromEntries(params);
   const results = useAsync(() => (query ? searchProperties(filters) : Promise.resolve([])), [query]);
   const all = useAsync(getProperties, []);
-  const prefs = useAsync(() => getPreferences(user.id), [user.id]);
+  const prefs = useAsync(() => (user ? getPreferences(user.id) : Promise.resolve(null)), [user?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const resultsRef = useRef(null);
 
   // Tras cada búsqueda la guarda en el historial y lleva la vista a los resultados (jsdom no implementa scrollIntoView).
   useEffect(() => {
     if (!query) return;
     resultsRef.current?.scrollIntoView?.({ behavior: 'smooth' });
-    // El historial es un extra: si falla el guardado, el cliente igual ve sus resultados.
-    saveSearch(Object.fromEntries(new URLSearchParams(query))).catch(() => {});
-  }, [query]);
+    // El historial es un extra (solo con cuenta): si falla el guardado, el cliente igual ve sus resultados.
+    if (user) saveSearch(Object.fromEntries(new URLSearchParams(query))).catch(() => {});
+  }, [query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <>
@@ -67,39 +68,41 @@ export default function CatalogPage({ user }) {
         </section>
       )}
 
-      <section className="o-container o-section">
-        <div className="o-heading">
-          <h2 className="o-title">Recomendados para ti</h2>
-          <Divider />
-          <p className="o-heading__lead">Basado en tus preferencias de búsqueda</p>
-        </div>
+      {user && (
+        <section className="o-container o-section">
+          <div className="o-heading">
+            <h2 className="o-title">Recomendados para ti</h2>
+            <Divider />
+            <p className="o-heading__lead">Basado en tus preferencias de búsqueda</p>
+          </div>
 
-        <div className="c-catalog__filters">
-          <AsyncView state={prefs}>
-            {(p) => (p && preferenceLabels(p).length ? (
-              <ChipList label="Tus preferencias" items={preferenceLabels(p)} />
-            ) : (
-              <p className="o-muted">Configura tus preferencias para recibir mejores recomendaciones.</p>
-            ))}
-          </AsyncView>
-          <Link className="o-btn o-btn--ghost" to="/perfil/preferencias">Editar preferencias</Link>
-        </div>
-
-        <AsyncView state={prefs}>
-          {(p) => (
-            <AsyncView state={all}>
-              {(list) => {
-                const picks = recommendProperties(list, p);
-                return picks.length ? <PropertyGrid list={picks} /> : (
-                  <p className="o-muted">
-                    {p ? 'Aún no hay inmuebles que coincidan con al menos dos de tus preferencias.' : 'Sin preferencias no podemos recomendarte inmuebles todavía.'}
-                  </p>
-                );
-              }}
+          <div className="c-catalog__filters">
+            <AsyncView state={prefs}>
+              {(p) => (p && preferenceLabels(p).length ? (
+                <ChipList label="Tus preferencias" items={preferenceLabels(p)} />
+              ) : (
+                <p className="o-muted">Configura tus preferencias para recibir mejores recomendaciones.</p>
+              ))}
             </AsyncView>
-          )}
-        </AsyncView>
-      </section>
+            <Link className="o-btn o-btn--ghost" to="/perfil/preferencias">Editar preferencias</Link>
+          </div>
+
+          <AsyncView state={prefs}>
+            {(p) => (
+              <AsyncView state={all}>
+                {(list) => {
+                  const picks = recommendProperties(list, p);
+                  return picks.length ? <PropertyGrid list={picks} /> : (
+                    <p className="o-muted">
+                      {p ? 'Aún no hay inmuebles que coincidan con al menos dos de tus preferencias.' : 'Sin preferencias no podemos recomendarte inmuebles todavía.'}
+                    </p>
+                  );
+                }}
+              </AsyncView>
+            )}
+          </AsyncView>
+        </section>
+      )}
 
       <section className="o-container o-section">
         <div className="o-heading">

@@ -1,11 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor, waitForElementToBeRemoved, within } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
-import { changePassword, getCachedUser, getSession, login, logout, register, rememberUser } from './services/auth';
+import { changePassword, getCachedUser, getSession, login, logout, register, rememberUser, setPassword } from './services/auth';
 import { getMyProfile, requestEmailChange, updateMyProfile } from './services/users';
 import { getPreferences, savePreferences } from './services/preferences';
 import { addFavorite, getFavoriteIds, getSavedProperties, removeFavorite } from './services/favorites';
 import { createProperty, deactivateProperty, updateProperty } from './services/propertyActions';
+import { changeRole, getAllProperties, getUsers, inviteUser, registerClient, setPropertyActive, updateProperty as updatePanelProperty } from './panel/services';
 import { PROPERTIES } from './data/mock';
 
 // El servicio real habla con Supabase; aquí se simula la sesión.
@@ -17,9 +18,16 @@ jest.mock('./services/auth', () => ({
   login: jest.fn(),
   register: jest.fn(),
   logout: jest.fn(),
+  setPassword: jest.fn(),
   onSignOut: () => () => {},
 }));
 
+jest.mock('./panel/services', () => ({
+  ROLE_LABELS: { 1: 'Cliente', 2: 'Asesor', 3: 'Gestor', 4: 'CEO' },
+  getUsers: jest.fn(), getAllProperties: jest.fn(), setPropertyActive: jest.fn(), updateProperty: jest.fn(),
+  registerClient: jest.fn(), searchClients: jest.fn(), getLocations: async () => [],
+  inviteUser: jest.fn(), changeRole: jest.fn(), deleteUser: jest.fn(), setUserActive: jest.fn(),
+}));
 jest.mock('./services/users', () => ({ getMyProfile: jest.fn(), updateMyProfile: jest.fn(), requestEmailChange: jest.fn() }));
 jest.mock('./services/preferences', () => ({ getPreferences: jest.fn(), savePreferences: jest.fn() }));
 
@@ -125,6 +133,81 @@ test('un inmueble en venta y alquiler muestra ambas etiquetas y precios', async 
   const dual = cards.find((c) => within(c).queryByText('En Venta') && within(c).queryByText('Alquiler'));
   expect(within(dual).getByText('$100.000')).toBeInTheDocument();
   expect(within(dual).getByText('$500')).toBeInTheDocument();
+});
+
+const TEAM = [
+  { id: 'u1', nombre: 'Ana Asesora', correo: 'ana@a.com', telefono: null, rol: 2, activo: true },
+  { id: 'u2', nombre: 'Gina Gestora', correo: 'gina@a.com', telefono: null, rol: 3, activo: true },
+  { id: 'u3', nombre: 'Cesar Ceo', correo: 'cesar@a.com', telefono: null, rol: 4, activo: true },
+];
+const HOUSE = {
+  id: 7, id_asesor: 'u1', titulo: 'Casa en Alta Vista', tipo: 'Casa', ubicacion: 'Alta Vista', metros_cuadrados: 120, habitaciones: 3, 'baños': 2,
+  activo: true, foto: '/img/house.jpg', inmueble_modalidad: [{ id: 1, tipo_operacion: 'venta', precio: 100000, estado_comercial: 'Disponible' }],
+};
+
+test('el gestor ve el dashboard con sus cifras y no entra al módulo del asesor', async () => {
+  getUsers.mockResolvedValue(TEAM);
+  getAllProperties.mockResolvedValue([HOUSE]);
+  await renderAt('/gestor', { id: 'u2', role: 'gestor', name: 'Gina Gestora' });
+  expect(await screen.findByText('Total usuarios')).toBeInTheDocument();
+  expect(within(screen.getAllByRole('article')[1]).getByText('1')).toBeInTheDocument(); // Asesores activos
+  cleanup();
+  await renderAt('/prospectos', { id: 'u2', role: 'gestor', name: 'Gina Gestora' });
+  expect(await screen.findByText('Total usuarios')).toBeInTheDocument();
+});
+
+test('el gestor consulta los perfiles pero no puede agregar ni modificar', async () => {
+  getUsers.mockResolvedValue(TEAM);
+  await renderAt('/gestor/perfiles', { id: 'u2', role: 'gestor', name: 'Gina Gestora' });
+  fireEvent.click(await screen.findByRole('button', { name: 'Opciones de Ana Asesora' }));
+  expect(screen.getByRole('menuitem', { name: 'Ver perfil' })).toBeInTheDocument();
+  expect(screen.queryByRole('menuitem', { name: 'Cambiar rol' })).toBeNull();
+  expect(screen.queryByRole('button', { name: /Registrar usuario/ })).toBeNull();
+});
+
+test('el gestor elimina un inmueble del inventario global tras confirmar', async () => {
+  getUsers.mockResolvedValue(TEAM);
+  getAllProperties.mockResolvedValue([HOUSE]);
+  setPropertyActive.mockResolvedValue();
+  await renderAt('/gestor/inmuebles', { id: 'u2', role: 'gestor', name: 'Gina Gestora' });
+  fireEvent.click(await screen.findByRole('button', { name: 'Opciones de Casa en Alta Vista' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Eliminar' }));
+  confirm('Eliminar inmueble');
+  expect(await screen.findByText('"Casa en Alta Vista" se eliminó y ya no aparece en el catálogo.')).toBeInTheDocument();
+  expect(setPropertyActive).toHaveBeenCalledWith(HOUSE, false);
+});
+
+test('el CEO invita usuarios, cambia roles y no elimina a otro CEO', async () => {
+  getUsers.mockResolvedValue(TEAM);
+  inviteUser.mockResolvedValue();
+  changeRole.mockResolvedValue();
+  await renderAt('/gestor/perfiles', { id: 'u3', role: 'ceo', name: 'Cesar Ceo' });
+
+  fireEvent.click(await screen.findByRole('button', { name: /Registrar usuario/ }));
+  const form = within(screen.getByRole('dialog'));
+  fireEvent.change(form.getByLabelText('Nombre completo'), { target: { value: 'Nuevo Asesor' } });
+  fireEvent.change(form.getByLabelText('Correo electrónico'), { target: { value: 'Nuevo@A.com' } });
+  fireEvent.click(form.getByRole('button', { name: 'Enviar invitación' }));
+  confirm('Enviar invitación');
+  expect(await screen.findByText('Se envió la invitación a nuevo@a.com.')).toBeInTheDocument();
+  expect(inviteUser).toHaveBeenCalledWith({ nombre: 'Nuevo Asesor', correo: 'nuevo@a.com', telefono: '', rol: 2 });
+
+  fireEvent.click(screen.getByRole('button', { name: 'Opciones de Ana Asesora' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Cambiar rol' }));
+  fireEvent.change(within(screen.getByRole('dialog')).getByLabelText('Rol'), { target: { value: '3' } });
+  fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cambiar rol' }));
+  confirm('Cambiar rol');
+  expect(await screen.findByText('Ana Asesora ahora es gestor.')).toBeInTheDocument();
+  expect(changeRole).toHaveBeenCalledWith('u1', 3);
+
+  expect(screen.queryByRole('button', { name: 'Opciones de Cesar Ceo' })).toBeNull(); // el propio perfil no se toca
+  fireEvent.click(screen.getByRole('button', { name: 'Opciones de Gina Gestora' }));
+  expect(screen.getByRole('menuitem', { name: 'Eliminar perfil' })).toBeInTheDocument();
+});
+
+test('un asesor no entra al módulo del gestor', async () => {
+  await renderAt('/gestor', { id: 'a1', role: 'asesor', name: 'Ana Asesora' });
+  expect(await screen.findByText('Prospectos Priorizados')).toBeInTheDocument();
 });
 
 test('el asesor ve sus prospectos y una pestaña inválida vuelve a recomendaciones', async () => {
@@ -341,7 +424,7 @@ test('con un usuario guardado muestra su módulo al instante, sin esperar a Supa
 test('si Supabase dice que la sesión terminó, sale del módulo aunque hubiera usuario guardado', async () => {
   getCachedUser.mockReturnValue({ id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
   getSession.mockResolvedValue(null);
-  render(<MemoryRouter initialEntries={['/asesores']}><App /></MemoryRouter>);
+  render(<MemoryRouter initialEntries={['/perfil/preferencias']}><App /></MemoryRouter>);
   expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
 });
 
@@ -624,11 +707,54 @@ test('un inmueble guardado del prospecto abre su detalle con migas del prospecto
 
 test('el botón rápido del navbar cierra la sesión, para cliente y asesor', async () => {
   for (const session of [{ id: 'u1', role: 'cliente', name: 'Jennifer Bloom' }, ASESOR]) {
-    await renderAt(session.role === 'asesor' ? '/prospectos' : '/asesores', session);
+    await renderAt(session.role === 'asesor' ? '/prospectos' : '/perfil/preferencias', session);
     const header = await screen.findByRole('banner');
     fireEvent.click(within(header).getByRole('button', { name: 'Cerrar sesión' }));
     expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
     expect(logout).toHaveBeenCalled();
     cleanup();
   }
+});
+
+test('quien llega desde el correo de invitación crea su contraseña y entra a su módulo', async () => {
+  setPassword.mockResolvedValue();
+  getUsers.mockResolvedValue(TEAM);
+  getAllProperties.mockResolvedValue([HOUSE]);
+  await renderAt('/crear-contrasena', { id: 'u2', role: 'gestor', name: 'Gina Gestora' });
+  fireEvent.change(await screen.findByLabelText('Contraseña'), { target: { value: 'secreta1' } });
+  fireEvent.change(screen.getByLabelText('Repite la contraseña'), { target: { value: 'secreta1' } });
+  fireEvent.click(screen.getByRole('button', { name: 'Guardar y entrar' }));
+  expect(await screen.findByText('Total usuarios')).toBeInTheDocument();
+  expect(setPassword).toHaveBeenCalledWith('secreta1');
+});
+
+test('el gestor edita un inmueble desde el inventario y guarda tras confirmar', async () => {
+  getUsers.mockResolvedValue(TEAM);
+  getAllProperties.mockResolvedValue([{ ...HOUSE, descripcion: 'Casa amplia', estatus_legal: 'Documentos en regla', imagenes: [], propietario: { id: 'p1', nombre: 'Pedro', correo: 'p@a.com', telefono: null } }]);
+  updatePanelProperty.mockResolvedValue();
+  registerClient.mockResolvedValue({ cliente: { id: 'p1', nombre: 'Pedro', correo: 'p@a.com', telefono: null } });
+  await renderAt('/gestor/inmuebles', { id: 'u2', role: 'gestor', name: 'Gina Gestora' });
+  fireEvent.click(await screen.findByRole('button', { name: 'Opciones de Casa en Alta Vista' }));
+  fireEvent.click(screen.getByRole('menuitem', { name: 'Editar' }));
+  const form = within(screen.getByRole('dialog'));
+  expect(form.getByDisplayValue('Casa en Alta Vista')).toBeInTheDocument();
+  fireEvent.click(form.getByRole('button', { name: 'Guardar cambios' }));
+  confirm('Guardar cambios');
+  expect(await screen.findByText('Se guardaron los cambios de "Casa en Alta Vista".')).toBeInTheDocument();
+  expect(updatePanelProperty).toHaveBeenCalledTimes(1);
+});
+
+test('el visitante sin cuenta busca, ve inmuebles y asesores, pero no lo que se guarda a su nombre', async () => {
+  await renderAt('/inmuebles');
+  expect(screen.getByRole('heading', { name: 'Busca nuevos inmuebles' })).toBeInTheDocument();
+  expect(await screen.findByRole('heading', { name: 'Todos los inmuebles' })).toBeInTheDocument();
+  expect(screen.queryByRole('heading', { name: 'Recomendados para ti' })).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Guardar' })).toBeNull();
+  const nav = within(screen.getByRole('banner'));
+  expect(nav.getByRole('link', { name: 'Inmuebles' })).toBeInTheDocument();
+  fireEvent.click(nav.getByRole('link', { name: 'Asesores' }));
+  expect(await screen.findByRole('heading', { name: 'Equipo de Profesionales' })).toBeInTheDocument();
+  cleanup();
+  await renderAt('/perfil'); // lo que es personal sigue pidiendo cuenta
+  expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
 });

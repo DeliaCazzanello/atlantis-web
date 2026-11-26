@@ -1,6 +1,6 @@
 // Lógica de negocio pura: no conoce la fuente de datos ni React.
 
-export const HOME = { asesor: '/prospectos', cliente: '/inicio' };
+export const HOME = { asesor: '/prospectos', cliente: '/inicio', gestor: '/gestor', ceo: '/gestor' };
 
 // Opciones de búsqueda y preferencias (el valor guardado es el mismo texto que se muestra).
 export const PROPERTY_TYPES = ['Apartamento', 'Casa', 'Town House', 'Local', 'Galpón', 'Terreno'];

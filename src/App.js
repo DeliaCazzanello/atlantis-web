@@ -15,6 +15,14 @@ import AdvisorPage from './pages/AdvisorPage';
 import ClientProfilePage from './pages/ClientProfilePage';
 import PreferencesPage from './pages/PreferencesPage';
 import EditProfilePage from './pages/EditProfilePage';
+import SetPasswordPage from './pages/SetPasswordPage';
+import './panel/panel.css';
+import PanelLayout from './panel/components/Layout';
+import PanelDashboardPage from './panel/pages/DashboardPage';
+import PanelPropertiesPage from './panel/pages/PropertiesPage';
+import PanelUsersPage from './panel/pages/UsersPage';
+import PanelAdvisorPage from './panel/pages/AdvisorPage';
+import PanelProfilePage from './panel/pages/ProfilePage';
 import { FavoritesProvider } from './hooks/useFavorites';
 import { HOME } from './lib';
 import { getCachedUser, getSession, logout, onSignOut, rememberUser } from './services/auth';
@@ -31,14 +39,15 @@ const NAV = {
   ],
 };
 
-const GUEST_NAV = [{ label: 'Inicio', to: '/inicio' }];
+// El visitante sin cuenta ve lo mismo que el cliente salvo lo que se guarda a su nombre (favoritos, preferencias, historial).
+const GUEST_NAV = NAV.cliente;
 
 const PROFILE = { asesor: '/mis-inmuebles', cliente: '/perfil' };
 
 // Solo oculta pantallas; los permisos reales deben aplicarse en Supabase (RLS).
 function RequireRole({ user, role, children }) {
   if (!user) return <Navigate to="/login" replace />;
-  if (user.role !== role) return <Navigate to={HOME[user.role]} replace />;
+  if (![].concat(role).includes(user.role)) return <Navigate to={HOME[user.role]} replace />;
   return children;
 }
 
@@ -89,6 +98,8 @@ export default function App() {
         element={user ? <Navigate to={HOME[user.role]} replace /> : <RegisterPage onLogin={setUser} />}
       />
 
+      <Route path="/crear-contrasena" element={user ? <SetPasswordPage user={user} /> : <Navigate to="/login" replace />} />
+
       <Route element={roleLayout('asesor', { bleed: true })}>
         <Route path="/prospectos" element={<ProspectsPage user={user} />} />
         <Route path="/prospectos/:id" element={<Navigate to="recomendaciones" replace />} />
@@ -99,18 +110,27 @@ export default function App() {
         <Route path="/mis-inmuebles/editar" element={<EditProfilePage user={user} onUserChange={handleUserChange} profilePath="/mis-inmuebles" />} />
       </Route>
 
-      {/* El inicio es público; el asesor va a su módulo */}
-      <Route
-        element={user?.role === 'asesor' ? <Navigate to={HOME.asesor} replace /> : user ? roleLayout('cliente', { bleed: true }) : <Layout links={GUEST_NAV} bleed />}
-      >
-        <Route path="/inicio" element={<HomePage user={user} />} />
+      {/* Gestor (rol 3) y CEO (rol 4): panel con el diseño de atlantis-dashboard (src/panel). Solo el CEO cambia perfiles. */}
+      <Route element={<RequireRole user={user} role={['gestor', 'ceo']}><PanelLayout user={user} onLogout={handleLogout} /></RequireRole>}>
+        <Route path="/gestor" element={<PanelDashboardPage />} />
+        <Route path="/gestor/inmuebles" element={<PanelPropertiesPage />} />
+        <Route path="/gestor/perfiles" element={<PanelUsersPage user={user} />} />
+        <Route path="/gestor/perfiles/:id" element={<PanelAdvisorPage />} />
+        <Route path="/gestor/perfil" element={<PanelProfilePage user={user} onUserChange={handleUserChange} />} />
       </Route>
 
-      <Route element={roleLayout('cliente', { bleed: true })}>
+      {/* Inicio, inmuebles y asesores son públicos: el visitante los ve sin cuenta; el personal va a su módulo */}
+      <Route
+        element={user && user.role !== 'cliente' ? <Navigate to={HOME[user.role]} replace /> : user ? roleLayout('cliente', { bleed: true }) : <Layout links={GUEST_NAV} bleed />}
+      >
+        <Route path="/inicio" element={<HomePage user={user} />} />
         <Route path="/inmuebles" element={<CatalogPage user={user} />} />
         <Route path="/asesores" element={<AdvisorsPage />} />
         <Route path="/inmuebles/:id" element={<PropertyPage />} />
         <Route path="/asesores/:id" element={<AdvisorPage />} />
+      </Route>
+
+      <Route element={roleLayout('cliente', { bleed: true })}>
         <Route path="/perfil" element={<ClientProfilePage user={user} />} />
         <Route path="/perfil/preferencias" element={<PreferencesPage user={user} />} />
         <Route path="/perfil/editar" element={<EditProfilePage user={user} onUserChange={handleUserChange} profilePath="/perfil" />} />

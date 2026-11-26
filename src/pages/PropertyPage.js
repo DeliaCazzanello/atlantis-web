@@ -10,7 +10,7 @@ import { getProperty } from '../services/properties';
 import './PropertyPage.css';
 
 function PropertyDetail({ property: p, clientView }) {
-  const { has, toggle } = useFavorites();
+  const { enabled, has, toggle } = useFavorites();
   const saved = has(p.id);
   const ops = OPERATIONS.filter((op) => p.prices[op.key] != null);
   const stats = [
@@ -25,7 +25,7 @@ function PropertyDetail({ property: p, clientView }) {
 
       <div className="c-property-page__main">
         <Gallery photos={p.photos} alt={`${p.type} en ${p.location}`}>
-          {clientView && (
+          {clientView && enabled && (
             <button type="button" className="c-property-page__save" aria-label="Guardar inmueble" aria-pressed={saved} onClick={() => toggle(p.id, p.title ?? `${p.type} en ${p.zone}`)}>
               <img src={`/img/icons/bookmark-${saved ? 'lime' : 'solid'}.svg`} alt="" width="32" height="32" />
             </button>

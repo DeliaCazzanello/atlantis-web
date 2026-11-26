@@ -1,7 +1,7 @@
 import supabase from '../supabase/client';
 
 // public.usuario.rol → rol de la app.
-const ROLES = { 1: 'cliente', 2: 'asesor' };
+const ROLES = { 1: 'cliente', 2: 'asesor', 3: 'gestor', 4: 'ceo' };
 
 // Copia local del usuario (id, nombre, rol) para mostrar su módulo al instante al reabrir la app,
 // sin esperar la consulta a public.usuario. Solo decide qué pantallas ver: los datos los protege la RLS.
@@ -129,4 +129,11 @@ export function onSignOut(callback) {
     callback();
   });
   return () => data.subscription.unsubscribe();
+}
+
+// Primera contraseña de una cuenta invitada: el enlace del correo ya abrió la sesión.
+export async function setPassword(password) {
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error?.code === 'weak_password') throw authError('La contraseña es muy débil. Usa al menos 6 caracteres.');
+  if (error) throw error;
 }
