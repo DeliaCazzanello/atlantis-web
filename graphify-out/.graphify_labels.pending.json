@@ -1,13 +1,11 @@
 {
   "0": "package.json",
-  "2": "react-router-dom",
-  "3": "PropertyForm.js",
+  "2": "App.js",
+  "3": "AdvisorProfilePage.js",
   "4": "lib.js",
   "5": "App.test.js",
-  "6": "EditProfilePage.js",
-  "7": "properties.js",
-  "10": "AdvisorProfilePage.js",
-  "11": "App.js",
-  "12": "PreferencesPage.js",
-  "13": "AdvisorProfilePage"
+  "6": "panel/components/PropertyForm.js",
+  "7": "vercel.json",
+  "10": "react",
+  "11": "CatalogPage.js"
 }

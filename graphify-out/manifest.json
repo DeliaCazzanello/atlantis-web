@@ -12,9 +12,9 @@
     "semantic_hash": ""
   },
   "src/App.js": {
-    "mtime": 1794525386.212706,
-    "seen": 1795460276.9485106,
-    "ast_hash": "f8f57bbe513db968b4f13d6fe6089e14",
+    "mtime": 1795632953.5664003,
+    "seen": 1795735708.1561673,
+    "ast_hash": "2e37651fe41151169f7de27fd62fdebc",
     "semantic_hash": ""
   },
   "src/index.js": {
@@ -36,9 +36,9 @@
     "semantic_hash": "33822368bfb3ad3de6fceb9cd76aa0dd"
   },
   "public/index.html": {
-    "mtime": 1793571096.282182,
-    "seen": 1793571726.7486098,
-    "ast_hash": "55956413749a0bf649d8c636e35e55ad",
+    "mtime": 1795469671.4187899,
+    "seen": 1795735708.1564784,
+    "ast_hash": "7d476e8a423890c064a0faf52c98abca",
     "semantic_hash": ""
   },
   "public/robots.txt": {
@@ -60,9 +60,9 @@
     "semantic_hash": ""
   },
   "src/App.test.js": {
-    "mtime": 1794525386.217693,
-    "seen": 1795460276.948517,
-    "ast_hash": "8107e96d7d1560bacb54a12babd1de2b",
+    "mtime": 1795633243.1364913,
+    "seen": 1795735708.156175,
+    "ast_hash": "93223e8939592f7c13632249b1d69419",
     "semantic_hash": ""
   },
   "src/components/AsyncView.js": {
@@ -84,8 +84,8 @@
     "semantic_hash": ""
   },
   "src/components/Icon.js": {
-    "mtime": 1793570787.2344022,
-    "seen": 1793571726.7485032,
+    "mtime": 1795469544.014356,
+    "seen": 1795735708.1562095,
     "ast_hash": "480a61884218bc542fba4aa5c2cdeccd",
     "semantic_hash": ""
   },
@@ -108,8 +108,8 @@
     "semantic_hash": ""
   },
   "src/components/PropertyCard.js": {
-    "mtime": 1794525386.225228,
-    "seen": 1795460276.951911,
+    "mtime": 1795469544.0155787,
+    "seen": 1795735708.156231,
     "ast_hash": "78718142651d0809ed9c577fcf66dc15",
     "semantic_hash": ""
   },
@@ -150,9 +150,9 @@
     "semantic_hash": ""
   },
   "src/lib.js": {
-    "mtime": 1794525386.2458365,
-    "seen": 1795460276.9527767,
-    "ast_hash": "1f68365eb39465bf34dcf90d955ff4cb",
+    "mtime": 1795468345.39045,
+    "seen": 1795735708.1562674,
+    "ast_hash": "b552567ebc7242ca0ee3fd4a4e25cb8a",
     "semantic_hash": ""
   },
   "src/lib.test.js": {
@@ -186,9 +186,9 @@
     "semantic_hash": ""
   },
   "src/services/auth.js": {
-    "mtime": 1793565525.6758094,
-    "seen": 1793571726.748585,
-    "ast_hash": "03ba2d02b9c99db58d26d8e5275c9338",
+    "mtime": 1795470224.9759338,
+    "seen": 1795735708.1563854,
+    "ast_hash": "43ba45e6a5247f4cfd22bba7d2249c76",
     "semantic_hash": ""
   },
   "src/services/properties.js": {
@@ -300,9 +300,9 @@
     "semantic_hash": ""
   },
   "src/pages/CatalogPage.js": {
-    "mtime": 1794525386.256411,
-    "seen": 1795460276.9531834,
-    "ast_hash": "f13f77e1a4bb31a2dd3d9d7d470fdf38",
+    "mtime": 1795632953.5842078,
+    "seen": 1795735708.156282,
+    "ast_hash": "e5b3dd1bb1add9651b3cf9289e82ef0d",
     "semantic_hash": ""
   },
   "src/pages/ClientProfilePage.js": {
@@ -330,9 +330,9 @@
     "semantic_hash": ""
   },
   "src/pages/PropertyPage.js": {
-    "mtime": 1794525386.2763207,
-    "seen": 1795460276.9533918,
-    "ast_hash": "3178fca0d51253a14784f5ae67110f81",
+    "mtime": 1795632953.580955,
+    "seen": 1795735708.1563148,
+    "ast_hash": "32b491e7cf800b6e01ecd99cf3addc44",
     "semantic_hash": ""
   },
   "src/pages/ProspectPropertyPage.js": {
@@ -372,9 +372,9 @@
     "semantic_hash": ""
   },
   "supabase/migrations/20261101120000_rls_modulo_clientes.sql": {
-    "mtime": 1793557326.008275,
-    "seen": 1793571726.7486029,
-    "ast_hash": "",
+    "mtime": 1794525386.2955604,
+    "seen": 1795735708.1564276,
+    "ast_hash": "841f6f474b32527b36254acf74e5d608",
     "semantic_hash": ""
   },
   "supabase/migrations/20261101130000_preferencias_unica_por_cliente.sql": {
@@ -579,6 +579,222 @@
     "mtime": 1793916382.7883372,
     "seen": 1795460276.9540107,
     "ast_hash": "f935f7ca2c5370ce884fe359a33de64e",
+    "semantic_hash": ""
+  },
+  "src/pages/SetPasswordPage.js": {
+    "mtime": 1795470225.0303438,
+    "seen": 1795735708.156329,
+    "ast_hash": "04ed3944b54859148b7c847c6f8020bf",
+    "semantic_hash": ""
+  },
+  "src/panel/components/ActionMenu.js": {
+    "mtime": 1795469558.9360285,
+    "seen": 1795735708.1563315,
+    "ast_hash": "ea0f1f37988fdf9f7f1ac060c2f5dbff",
+    "semantic_hash": ""
+  },
+  "src/panel/components/AsyncView.js": {
+    "mtime": 1795469558.9737327,
+    "seen": 1795735708.1563342,
+    "ast_hash": "237cc6da538cb4f7c92eab51c3813412",
+    "semantic_hash": ""
+  },
+  "src/panel/components/ConfirmDialog.js": {
+    "mtime": 1795469558.9958594,
+    "seen": 1795735708.1563363,
+    "ast_hash": "fbc0c3a2ea5320cb218be5d828ecb566",
+    "semantic_hash": ""
+  },
+  "src/panel/components/Icon.js": {
+    "mtime": 1795469559.075647,
+    "seen": 1795735708.1563387,
+    "ast_hash": "5b053408d44350a7caa2adbe002b461b",
+    "semantic_hash": ""
+  },
+  "src/panel/components/Layout.js": {
+    "mtime": 1795469623.52133,
+    "seen": 1795735708.1563408,
+    "ast_hash": "fa28d54e0dbd7afe2d6cb2afcd6d00db",
+    "semantic_hash": ""
+  },
+  "src/panel/components/LocationField.js": {
+    "mtime": 1795472073.247725,
+    "seen": 1795735708.1563432,
+    "ast_hash": "7d134681bfa89114d13db584e8a89d33",
+    "semantic_hash": ""
+  },
+  "src/panel/components/Modal.js": {
+    "mtime": 1795469559.105356,
+    "seen": 1795735708.1563456,
+    "ast_hash": "cfa2256389b6fdec182bc5ade5360ad0",
+    "semantic_hash": ""
+  },
+  "src/panel/components/OwnerField.js": {
+    "mtime": 1795472073.2340357,
+    "seen": 1795735708.156348,
+    "ast_hash": "eef656266af51ff4d08b3f2fddb79529",
+    "semantic_hash": ""
+  },
+  "src/panel/components/PropertyCard.js": {
+    "mtime": 1795472100.2145133,
+    "seen": 1795735708.15635,
+    "ast_hash": "5651d8099f19d5880acf8cb6565b4265",
+    "semantic_hash": ""
+  },
+  "src/panel/components/PropertyForm.js": {
+    "mtime": 1795472073.131166,
+    "seen": 1795735708.156352,
+    "ast_hash": "0d0c259a7dfc47165257ddf5f2522afb",
+    "semantic_hash": ""
+  },
+  "src/panel/components/SelectField.js": {
+    "mtime": 1795469559.129963,
+    "seen": 1795735708.1563547,
+    "ast_hash": "84f964d77b47a1b240fdba4ca28921b5",
+    "semantic_hash": ""
+  },
+  "src/panel/components/UserForm.js": {
+    "mtime": 1795469622.5584137,
+    "seen": 1795735708.1563566,
+    "ast_hash": "daaa0a8c1ffb6e6598d40fad4172c185",
+    "semantic_hash": ""
+  },
+  "src/panel/hooks/useAsync.js": {
+    "mtime": 1795469559.27229,
+    "seen": 1795735708.1563585,
+    "ast_hash": "54193a3425dce534a588666e1461745c",
+    "semantic_hash": ""
+  },
+  "src/panel/hooks/useConfirm.js": {
+    "mtime": 1795469559.275936,
+    "seen": 1795735708.1563604,
+    "ast_hash": "f0b32e4c34dffa2b0e64cfc3dd60fcd7",
+    "semantic_hash": ""
+  },
+  "src/panel/hooks/usePropertyActions.js": {
+    "mtime": 1795472100.2145133,
+    "seen": 1795735708.1563625,
+    "ast_hash": "1651f0a2a07fe2969f363d8fa629fa71",
+    "semantic_hash": ""
+  },
+  "src/panel/lib.js": {
+    "mtime": 1795472073.3828416,
+    "seen": 1795735708.1563652,
+    "ast_hash": "c2d55be22027b28c59ea9e9da50f08f6",
+    "semantic_hash": ""
+  },
+  "src/panel/pages/AdvisorPage.js": {
+    "mtime": 1795472100.2145133,
+    "seen": 1795735708.1563673,
+    "ast_hash": "1d8853cf2c667bc09af1f81198519ab0",
+    "semantic_hash": ""
+  },
+  "src/panel/pages/DashboardPage.js": {
+    "mtime": 1795469666.6023912,
+    "seen": 1795735708.1563706,
+    "ast_hash": "f7671d8db0b161ce5e70330daa1a4c21",
+    "semantic_hash": ""
+  },
+  "src/panel/pages/ProfilePage.js": {
+    "mtime": 1795469622.6716454,
+    "seen": 1795735708.156373,
+    "ast_hash": "baab9d36e6ca53825ca186a7927dce3d",
+    "semantic_hash": ""
+  },
+  "src/panel/pages/PropertiesPage.js": {
+    "mtime": 1795472100.2145133,
+    "seen": 1795735708.1563747,
+    "ast_hash": "05eaa7e8750ae06828dea492211ac10e",
+    "semantic_hash": ""
+  },
+  "src/panel/pages/UsersPage.js": {
+    "mtime": 1795469667.0999033,
+    "seen": 1795735708.156377,
+    "ast_hash": "77b799d5703e698229c89681b846e7ca",
+    "semantic_hash": ""
+  },
+  "src/panel/services.js": {
+    "mtime": 1795472086.346237,
+    "seen": 1795735708.1563792,
+    "ast_hash": "c42c6a8c49603efbc1f6de3cbc453378",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261101170000_clientes_sin_cuenta.sql": {
+    "mtime": 1793710152.0505097,
+    "seen": 1795735708.156433,
+    "ast_hash": "6121e1763ebfb9408036a41dc0d77df8",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261102120000_inmuebles_inactivos.sql": {
+    "mtime": 1793710152.1328661,
+    "seen": 1795735708.1564355,
+    "ast_hash": "f544f50001d251b76d385bafc082544c",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261102130000_metros_decimales.sql": {
+    "mtime": 1793710152.2770503,
+    "seen": 1795735708.1564379,
+    "ast_hash": "d3563b96c572774e3872d786a10dde74",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261102140000_metros_opcionales.sql": {
+    "mtime": 1793710152.3405704,
+    "seen": 1795735708.1564398,
+    "ast_hash": "2bcc64e05638e0a4b63b4fc3b00ad13e",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261103120000_usuarios_inactivos.sql": {
+    "mtime": 1793710152.4155025,
+    "seen": 1795735708.156442,
+    "ast_hash": "0abde4c5a3306681b429321c0450a4d2",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261103130000_inmuebles_sin_propietario.sql": {
+    "mtime": 1793710152.5202923,
+    "seen": 1795735708.1564438,
+    "ast_hash": "b15e9085db2348383d49411cb10099d7",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261105120000_asesor_ve_prospectos.sql": {
+    "mtime": 1794526554.538602,
+    "seen": 1795735708.1564462,
+    "ast_hash": "4daf440b8869a97eb290bdf5288c1753",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261113120000_modulo_administrador.sql": {
+    "mtime": 1794609724.9280539,
+    "seen": 1795735708.1564496,
+    "ast_hash": "0e544ef42f97733661286b9e07e53728",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261113140000_eliminar_usuarios.sql": {
+    "mtime": 1794611193.697203,
+    "seen": 1795735708.1564538,
+    "ast_hash": "36f83a7e702b0f281f69edef39c378be",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261116120000_modulo_ceo.sql": {
+    "mtime": 1794868470.2821777,
+    "seen": 1795735708.1564584,
+    "ast_hash": "d3ece103378b9a39c74bab1c06810b0a",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261116130000_devolver_apartado.sql": {
+    "mtime": 1794869195.0119283,
+    "seen": 1795735708.1564631,
+    "ast_hash": "3af2dfe966d9fc6010680605070e66e7",
+    "semantic_hash": ""
+  },
+  "supabase/migrations/20261117120000_registro_asesores.sql": {
+    "mtime": 1794950499.5521073,
+    "seen": 1795735708.1564677,
+    "ast_hash": "9d26a62f1a50d2e2c307cd625191bcbe",
+    "semantic_hash": ""
+  },
+  "vercel.json": {
+    "mtime": 1795731964.478779,
+    "seen": 1795735708.1564705,
+    "ast_hash": "3ce034f37a6661efc8073a99b87d2c87",
     "semantic_hash": ""
   },
   "package-lock.json": {
