@@ -30,7 +30,7 @@ export async function getProspects(advisorId) {
   if (!properties.length) return [];
 
   const [clients, prefRows, favorites, searches] = await Promise.all([
-    rows(supabase.from('usuario').select('id, nombre, correo, telefono').eq('rol', 1).eq('activo', true)),
+    rows(supabase.from('usuario').select('id, nombre, correo, telefono, foto').eq('rol', 1).eq('activo', true)),
     rows(supabase.from('preferencias').select(`id_cliente, ${PREF_COLUMNS}`).order('id', { ascending: false })),
     rows(supabase.from('favorito').select('id_cliente, id_inmueble').in('id_inmueble', properties.map((p) => Number(p.id)))),
     rows(supabase.from('busqueda').select('id, id_cliente, parametros_filtro, fecha_hora').order('fecha_hora', { ascending: false })),
@@ -42,7 +42,7 @@ export async function getProspects(advisorId) {
 
   return clients
     .map((c) => buildProspect(
-      { id: c.id, name: c.nombre, email: c.correo, phone: c.telefono, photo: CLIENT_PHOTO },
+      { id: c.id, name: c.nombre, email: c.correo, phone: c.telefono, photo: c.foto || CLIENT_PHOTO },
       {
         prefs: toPreferences(prefsOf.get(c.id)),
         favoriteIds: (favoritesOf.get(c.id) ?? []).map((f) => String(f.id_inmueble)),

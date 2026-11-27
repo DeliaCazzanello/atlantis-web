@@ -1,7 +1,7 @@
 // Filas de Supabase → la forma que usan las pantallas.
 
-// usuario no guarda cargo ni foto.
-export const ADVISOR_COLUMNS = 'id, nombre, correo, telefono, whatsapp';
+// usuario no guarda el cargo; la foto es opcional (sin ella se muestra la de muestra).
+export const ADVISOR_COLUMNS = 'id, nombre, correo, telefono, whatsapp, foto';
 const ADVISOR_ROLE = 'Asesor Inmobiliario';
 const ADVISOR_PHOTO = '/img/advisor.jpg';
 const PROPERTY_PHOTO = '/img/house.jpg'; // inmuebles sin fotos
@@ -14,7 +14,7 @@ export const toAdvisor = (row) => ({
   phone: row.telefono,
   whatsapp: row.whatsapp,
   email: row.correo,
-  photo: ADVISOR_PHOTO,
+  photo: row.foto || ADVISOR_PHOTO,
 });
 
 // advisors: Map id → asesor.

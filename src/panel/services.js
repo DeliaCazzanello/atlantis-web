@@ -16,7 +16,7 @@ function check(error) {
 export async function getUsers() {
   const { data, error } = await supabase
     .from('usuario')
-    .select('id, nombre, correo, telefono, whatsapp, rol, activo')
+    .select('id, nombre, correo, telefono, whatsapp, foto, rol, activo')
     .order('nombre');
   check(error);
   return data;

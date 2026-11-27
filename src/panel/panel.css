@@ -37,6 +37,8 @@
 
 /* Base del panel: lo que atlantis-dashboard pone en body, acotado al contenedor del panel */
 .panel {
+  -webkit-text-size-adjust: 100%; /* el celular no agranda por su cuenta los textos que se desbordan */
+  text-size-adjust: 100%;
   min-height: 100vh;
   font-family: var(--font-body);
   font-size: 14px;
@@ -676,3 +678,19 @@ select.po-field__input {
 /* Salidas y entradas del libro mayor */
 .po-table td.pc-money--out { color: var(--color-danger); }
 .po-table td.pc-money--in { color: var(--color-success); }
+
+/* Listas cortas: el texto largo se corta con "…" en vez de desbordar la tarjeta */
+.pc-mini-list__item > div:first-child {
+  flex: 1;
+  min-width: 0;
+}
+
+.po-thumb__meta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pc-mini-list__item .po-badge {
+  flex-shrink: 0;
+}

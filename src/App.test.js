@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor, waitForElementToBeRemoved,
 import { MemoryRouter } from 'react-router-dom';
 import App from './App';
 import { changePassword, getCachedUser, getSession, login, logout, register, rememberUser, setPassword } from './services/auth';
-import { getMyProfile, requestEmailChange, updateMyProfile } from './services/users';
+import { getMyProfile, removeMyPhoto, requestEmailChange, updateMyPhoto, updateMyProfile } from './services/users';
 import { getPreferences, savePreferences } from './services/preferences';
 import { addFavorite, getFavoriteIds, getSavedProperties, removeFavorite } from './services/favorites';
 import { createProperty, deactivateProperty, updateProperty } from './services/propertyActions';
@@ -28,7 +28,9 @@ jest.mock('./panel/services', () => ({
   registerClient: jest.fn(), searchClients: jest.fn(), getLocations: async () => [],
   inviteUser: jest.fn(), changeRole: jest.fn(), deleteUser: jest.fn(), setUserActive: jest.fn(),
 }));
-jest.mock('./services/users', () => ({ getMyProfile: jest.fn(), updateMyProfile: jest.fn(), requestEmailChange: jest.fn() }));
+jest.mock('./services/users', () => ({
+  getMyProfile: jest.fn(), updateMyProfile: jest.fn(), requestEmailChange: jest.fn(), updateMyPhoto: jest.fn(), removeMyPhoto: jest.fn(),
+}));
 jest.mock('./services/preferences', () => ({ getPreferences: jest.fn(), savePreferences: jest.fn() }));
 
 // El catálogo real viene de Supabase; las pruebas usan los datos de prueba con la misma forma.
@@ -757,4 +759,19 @@ test('el visitante sin cuenta busca, ve inmuebles y asesores, pero no lo que se 
   cleanup();
   await renderAt('/perfil'); // lo que es personal sigue pidiendo cuenta
   expect(await screen.findByRole('heading', { name: 'Iniciar sesión' })).toBeInTheDocument();
+});
+
+test('el cliente sube y quita su foto de perfil desde Editar perfil', async () => {
+  getMyProfile.mockResolvedValue({ ...ME, photo: null });
+  updateMyPhoto.mockResolvedValue('https://x.supabase.co/storage/v1/object/public/perfiles/u1/1.jpg');
+  removeMyPhoto.mockResolvedValue();
+  await renderAt('/perfil/editar', { id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
+  const file = new File(['x'], 'yo.png', { type: 'image/png' });
+  fireEvent.change(await screen.findByLabelText('Subir foto'), { target: { files: [file] } });
+  expect(await screen.findByText('Tu foto se actualizó.')).toBeInTheDocument();
+  expect(updateMyPhoto).toHaveBeenCalledWith('u1', file, null);
+  expect(screen.getByRole('img', { name: 'Tu foto de perfil' })).toBeInTheDocument();
+  fireEvent.click(screen.getByRole('button', { name: 'Quitar foto' }));
+  expect(await screen.findByText('Se quitó tu foto.')).toBeInTheDocument();
+  expect(removeMyPhoto).toHaveBeenCalledWith('u1', 'https://x.supabase.co/storage/v1/object/public/perfiles/u1/1.jpg');
 });

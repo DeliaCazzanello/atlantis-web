@@ -1,0 +1,24 @@
+.c-profile-photo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.c-profile-photo__placeholder {
+  display: grid;
+  place-items: center;
+  background: var(--color-bg);
+  color: var(--color-muted);
+}
+
+.c-profile-photo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.c-profile-photo__actions label[aria-disabled='true'] {
+  opacity: 0.6;
+  pointer-events: none;
+}

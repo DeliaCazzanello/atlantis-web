@@ -39,7 +39,9 @@ export default function AdvisorPage() {
 
             <div className="pc-profile">
               <aside className="po-card po-kpi--hero pc-profile__summary">
-                <span className="pc-profile__avatar" aria-hidden="true">{initials(advisor.nombre)}</span>
+                {advisor.foto
+                  ? <img className="pc-profile__avatar pc-profile__avatar--photo" src={advisor.foto} alt="" />
+                  : <span className="pc-profile__avatar" aria-hidden="true">{initials(advisor.nombre)}</span>}
                 <h2 className="pc-profile__name">{advisor.nombre}</h2>
                 <p className="pc-profile__role">{ROLE_LABELS[advisor.rol]}</p>
                 <ul className="pc-profile__contact">
