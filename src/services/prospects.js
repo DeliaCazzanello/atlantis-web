@@ -3,7 +3,7 @@ import { buildProspect, searchToCriteria } from '../lib';
 import { COLUMNS as PREF_COLUMNS, fromRow as toPreferences } from './preferences';
 import { fetchProperties } from './properties';
 
-const CLIENT_PHOTO = '/img/contact.jpg';
+const CLIENT_PHOTO = '/img/avatar.svg'; // silueta de usuario sin foto
 
 const rows = async (query) => {
   const { data, error } = await query;
