@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import AsyncView from '../components/AsyncView';
 import ChipList from '../components/ChipList';
 import Divider from '../components/Divider';
@@ -29,6 +29,7 @@ function PropertyGrid({ list }) {
 export default function CatalogPage({ user }) {
   const [params] = useSearchParams();
   const query = params.toString();
+  const { state } = useLocation();
   const filters = Object.fromEntries(params);
   const results = useAsync(() => (query ? searchProperties(filters) : Promise.resolve([])), [query]);
   const all = useAsync(getProperties, []);
@@ -76,6 +77,8 @@ export default function CatalogPage({ user }) {
             <p className="o-heading__lead">Basado en tus preferencias de búsqueda</p>
           </div>
 
+          {state?.notice && <p className="o-notice" role="status">{state.notice}</p>}
+
           <div className="c-catalog__filters">
             <AsyncView state={prefs}>
               {(p) => (p && preferenceLabels(p).length ? (
@@ -84,7 +87,7 @@ export default function CatalogPage({ user }) {
                 <p className="o-muted">Configura tus preferencias para recibir mejores recomendaciones.</p>
               ))}
             </AsyncView>
-            <Link className="o-btn o-btn--ghost" to="/perfil/preferencias">Editar preferencias</Link>
+            <Link className="o-btn o-btn--ghost" to="/perfil/preferencias" state={{ from: query ? `/inmuebles?${query}` : '/inmuebles' }}>Editar preferencias</Link>
           </div>
 
           <AsyncView state={prefs}>

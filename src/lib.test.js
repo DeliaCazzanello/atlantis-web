@@ -28,6 +28,12 @@ test('prospecto: una búsqueda guardada también lo califica y suma al puntaje',
   expect(p.preferences).toEqual({ budget: [null, null] });
 });
 
+test('al cambiar las preferencias, las búsquedas anteriores ya no recomiendan', () => {
+  const searches = [{ id: 's', filters: searchToCriteria({ tipo: 'Casa', zona: 'Alta Vista' }) }];
+  const prefs = { type: 'Apartamento', zone: null, rooms: null, baths: null, budget: [null, null] };
+  expect(buildProspect(ana, { prefs, searches }, [home('a')]).recommendations).toEqual([]);
+});
+
 test('ni preferencias, ni búsquedas, ni guardados: no es prospecto', () => {
   expect(buildProspect(ana, {}, [home('a')])).toBeNull();
 });

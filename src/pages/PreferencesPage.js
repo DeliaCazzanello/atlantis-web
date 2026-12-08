@@ -1,9 +1,9 @@
 import { useCallback, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AsyncView from '../components/AsyncView';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Divider from '../components/Divider';
-import PageNav from '../components/PageNav';
+import PageNav, { BackLink } from '../components/PageNav';
 import SelectField from '../components/SelectField';
 import ZoneField from '../components/ZoneField';
 import useAsync from '../hooks/useAsync';
@@ -38,6 +38,7 @@ function toForm(p) {
 
 function PreferencesForm({ user, initial }) {
   const navigate = useNavigate();
+  const from = useLocation().state?.from ?? '/perfil'; // página desde la que se abrió
   const [form, setForm] = useState(() => toForm(initial));
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -63,7 +64,7 @@ function PreferencesForm({ user, initial }) {
         type: form.type, zone: form.zone, rooms: Number(form.rooms) || null, baths: Number(form.baths) || null,
         budget: [min, max],
       });
-      navigate('/perfil', { state: { notice: 'Tus preferencias se guardaron.' } });
+      navigate(from, { state: { notice: 'Tus preferencias se guardaron.' } });
     } catch {
       setError('No se pudieron guardar tus preferencias. Revisa tu conexión e intenta de nuevo.');
       setSaving(false);
@@ -101,7 +102,7 @@ function PreferencesForm({ user, initial }) {
       </div>
       {error && <p className="o-form-card__error" role="alert">{error}</p>}
       <div className="o-form-card__actions">
-        <Link className="o-btn o-btn--ghost" to="/perfil">Cancelar</Link>
+        <BackLink className="o-btn o-btn--ghost" to="/perfil">Cancelar</BackLink>
         <button type="submit" className="o-btn o-btn--lime" disabled={saving}>
           {saving ? 'Guardando…' : 'Guardar preferencias'}
         </button>

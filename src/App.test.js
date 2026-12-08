@@ -247,8 +247,26 @@ test('la tarjeta abre el detalle y "Volver" regresa a la búsqueda de origen', a
   expect(screen.getByRole('button', { name: 'Ver foto 1 de 4' })).toHaveAttribute('aria-pressed', 'true');
   fireEvent.click(screen.getByRole('button', { name: 'Ver foto 3 de 4' }));
   expect(screen.getByRole('button', { name: 'Ver foto 3 de 4' })).toHaveAttribute('aria-pressed', 'true');
-  fireEvent.click(screen.getByRole('link', { name: /Volver a Inmuebles/ }));
+  fireEvent.click(screen.getByRole('link', { name: 'Volver' }));
   expect(await screen.findByRole('list', { name: 'Filtros aplicados' })).toHaveTextContent('Casa');
+});
+
+test('"Volver" en preferencias regresa a la página desde la que se abrieron', async () => {
+  await renderAt('/inmuebles', { id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
+  fireEvent.click(await screen.findByRole('link', { name: 'Editar preferencias' }));
+  fireEvent.click(await screen.findByRole('link', { name: 'Volver' }));
+  expect(await screen.findByRole('heading', { name: 'Recomendados para ti' })).toBeInTheDocument();
+});
+
+test('guardar preferencias abiertas desde Inmuebles regresa a Inmuebles con el aviso', async () => {
+  savePreferences.mockResolvedValue({});
+  await renderAt('/inmuebles', { id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
+  fireEvent.click(await screen.findByRole('link', { name: 'Editar preferencias' }));
+  fireEvent.click(await screen.findByRole('button', { name: 'Guardar preferencias' }));
+  const dialog = screen.queryByRole('dialog'); // solo pide confirmar si ya había preferencias
+  if (dialog) fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar preferencias' }));
+  expect(await screen.findByText('Tus preferencias se guardaron.')).toBeInTheDocument();
+  expect(screen.getByRole('heading', { name: 'Recomendados para ti' })).toBeInTheDocument();
 });
 
 test('la zona es un buscador: sugiere las registradas y corrige tildes y mayúsculas al salir', async () => {
@@ -679,7 +697,7 @@ test('en Mis Inmuebles la tarjeta y "Ver Más" abren el detalle del asesor, sin 
   const [card] = await screen.findAllByRole('article');
 
   fireEvent.click(within(card).getByRole('button', { name: 'Opciones' })); // el menú no navega
-  expect(screen.queryByRole('link', { name: /Volver a Mis Inmuebles/ })).toBeNull();
+  expect(screen.queryByRole('link', { name: 'Volver' })).toBeNull();
   fireEvent.keyDown(document, { key: 'Escape' });
 
   fireEvent.click(within(card).getByText('Casa'));
@@ -687,10 +705,10 @@ test('en Mis Inmuebles la tarjeta y "Ver Más" abren el detalle del asesor, sin 
   expect(screen.queryByRole('button', { name: 'Guardar inmueble' })).toBeNull();
   expect(screen.queryByRole('link', { name: 'Ver Perfil' })).toBeNull();
 
-  fireEvent.click(screen.getByRole('link', { name: /Volver a Mis Inmuebles/ }));
+  fireEvent.click(screen.getByRole('link', { name: 'Volver' }));
   const [again] = await screen.findAllByRole('article');
   fireEvent.click(within(again).getByRole('link', { name: 'Ver Más' }));
-  expect(await screen.findByRole('link', { name: /Volver a Mis Inmuebles/ })).toBeInTheDocument();
+  expect(await screen.findByRole('link', { name: 'Volver' })).toBeInTheDocument();
 });
 
 test('un inmueble guardado del prospecto abre su detalle con migas del prospecto y vuelve a guardados', async () => {
@@ -703,7 +721,7 @@ test('un inmueble guardado del prospecto abre su detalle con migas del prospecto
   expect(await screen.findByRole('link', { name: 'Perfil de Jennifer Bloom' })).toHaveAttribute('href', '/prospectos/jennifer-bloom/guardados');
   expect(screen.queryByRole('button', { name: 'Guardar inmueble' })).toBeNull();
 
-  fireEvent.click(screen.getByRole('link', { name: /Volver al perfil/ }));
+  fireEvent.click(screen.getByRole('link', { name: 'Volver' }));
   expect(await screen.findByRole('tab', { name: /Inmuebles Guardados/ })).toHaveAttribute('aria-selected', 'true');
 });
 

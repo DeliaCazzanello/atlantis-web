@@ -1,10 +1,10 @@
 import { useCallback, useRef, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import AsyncView from '../components/AsyncView';
 import ConfirmDialog from '../components/ConfirmDialog';
 import Divider from '../components/Divider';
 import Icon from '../components/Icon';
-import PageNav from '../components/PageNav';
+import PageNav, { BackLink } from '../components/PageNav';
 import useAsync from '../hooks/useAsync';
 import { changePassword } from '../services/auth';
 import './EditProfilePage.css';
@@ -229,7 +229,7 @@ function EditProfileForm({ user, profile, onUserChange, profilePath }) {
       </p>
       {error && <p className="o-form-card__error" role="alert">{error}</p>}
       <div className="o-form-card__actions">
-        <Link className="o-btn o-btn--ghost" to={profilePath}>Cancelar</Link>
+        <BackLink className="o-btn o-btn--ghost" to={profilePath}>Cancelar</BackLink>
         <button type="submit" className="o-btn o-btn--lime" disabled={saving}>
           {saving ? 'Guardando…' : 'Guardar cambios'}
         </button>

@@ -81,6 +81,7 @@ export const searchToCriteria = (f) => ({
 
 // Un cliente es prospecto del asesor si guardó uno de sus inmuebles o si alguno coincide con al menos dos de sus
 // preferencias o filtros de búsqueda (todos si solo tiene uno). Devuelve null si no lo es.
+// Las recomendaciones salen de las preferencias; las búsquedas solo recomiendan a quien no las ha configurado.
 // properties: inmuebles activos del asesor. searches: [{ filters }] con la forma de las preferencias.
 export function buildProspect(client, { prefs, favoriteIds = [], searches = [] }, properties) {
   const savedProperties = properties.filter((p) => favoriteIds.includes(p.id));
@@ -92,12 +93,13 @@ export function buildProspect(client, { prefs, favoriteIds = [], searches = [] }
       .map((p) => ({ p, ...matchPreferences(p, criteria) }))
       .filter(({ matches, total }) => total > 0 && matches >= Math.min(2, total));
     if (i > 0 && hits.length) searchesHit += 1;
+    if (i > 0 && prefs) return; // con preferencias, solo ellas recomiendan: el historial puede ser anterior a un cambio
     hits.forEach(({ p, matches, total, labels }) => {
       const percent = Math.round((matches / total) * 100);
       if (percent > (found.get(p.id)?.percent ?? -1)) found.set(p.id, { p, percent, labels });
     });
   });
-  if (!savedProperties.length && !found.size) return null;
+  if (!savedProperties.length && !found.size && !searchesHit) return null;
 
   const recommendations = [...found.values()]
     .sort((a, b) => b.percent - a.percent)
