@@ -35,6 +35,11 @@
   --gutter: clamp(20px, 8vw, 140px);
 }
 
+/* Móvil: más aire a los lados (8vw quedaba en ~30px) */
+@media (max-width: 560px) {
+  :root { --gutter: 36px; }
+}
+
 /* Base */
 *,
 *::before,
