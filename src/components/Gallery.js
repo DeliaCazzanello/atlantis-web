@@ -7,8 +7,8 @@ const MAX_THUMBS = 4;
 // children: elementos superpuestos a la foto principal (p. ej. el botón de guardar).
 export default function Gallery({ photos, alt, children }) {
   const [active, setActive] = useState(0);
-  const thumbs = photos.slice(0, MAX_THUMBS);
-  // shortcut: las fotos más allá de MAX_THUMBS solo se cuentan (+N); mostrarlas requiere un visor a pantalla completa.
+  const [showAll, setShowAll] = useState(false);
+  const thumbs = showAll ? photos : photos.slice(0, MAX_THUMBS);
   const hidden = photos.length - thumbs.length;
 
   return (
@@ -24,8 +24,15 @@ export default function Gallery({ photos, alt, children }) {
               <button
                 type="button"
                 className={`c-gallery__thumb${i === active ? ' c-gallery__thumb--active' : ''}`}
-                onClick={() => setActive(i)}
-                aria-label={`Ver foto ${i + 1} de ${photos.length}`}
+                onClick={() => {
+                  setActive(i);
+                  if (hidden > 0 && i === thumbs.length - 1) setShowAll(true);
+                }}
+                aria-label={
+                  hidden > 0 && i === thumbs.length - 1
+                    ? `Ver las ${photos.length} fotos`
+                    : `Ver foto ${i + 1} de ${photos.length}`
+                }
                 aria-pressed={i === active}
               >
                 <img className="c-gallery__thumb-img" src={src} alt="" />
