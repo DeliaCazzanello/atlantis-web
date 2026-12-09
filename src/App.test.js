@@ -616,14 +616,14 @@ test('el modal de registrar inmueble muestra precios según la operación, valid
   fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar inmueble' }));
   expect(within(dialog).getByRole('alert')).toHaveTextContent('precio de alquiler');
 
-  fill('Precio de alquiler ($/mes)', '500');
+  fill('Precio de alquiler ($/mes)', '500.5');
   expect(within(dialog).getByLabelText('Precio de venta ($)')).toHaveValue('100.000');
   fireEvent.click(within(dialog).getByRole('button', { name: 'Registrar inmueble' }));
   expect(await screen.findByText('"Casa con piscina" se registró correctamente.')).toBeInTheDocument();
   expect(screen.queryByRole('dialog')).toBeNull();
   expect(createProperty).toHaveBeenCalledWith('a1', expect.objectContaining({
     titulo: 'Casa con piscina', ubicacion: 'Alta Vista', metros_cuadrados: 1250,
-    modalidades: [{ tipo_operacion: 'venta', precio: 100000 }, { tipo_operacion: 'alquiler', precio: 500 }],
+    modalidades: [{ tipo_operacion: 'venta', precio: 100000 }, { tipo_operacion: 'alquiler', precio: 500.5 }],
   }));
   expect(open).toHaveFocus(); // el foco vuelve al botón que abrió el modal
 

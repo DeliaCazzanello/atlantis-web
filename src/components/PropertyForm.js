@@ -23,6 +23,8 @@ const EMPTY = {
 const digits = (value) => value.replace(/\D/g, '');
 // Número con coma decimal y hasta dos decimales: "85,5". Un punto se toma como coma (teclados sin coma).
 const decimal = (value) => value.replace(/\./g, ',').replace(/[^\d,]/g, '').match(/^\d*(,\d{0,2})?/)[0];
+// Precio escrito o pegado: "350,50" y "350.50" son decimales; "1.250.000" (puntos de miles) se lee como 1250000.
+const priceText = (value) => decimal(/^\d{1,3}(\.\d{3})+(,\d*)?$/.test(value) ? value.replace(/\./g, '') : value);
 const toNumber = (value) => Number(value.replace(',', '.'));
 const isLocalPreview = (url) => url.startsWith('blob:'); // vistas previas creadas aquí; las fotos ya subidas no se liberan
 
@@ -35,8 +37,8 @@ export function propertyToForm(p) {
       titulo: p.title ?? `${p.type} en ${p.zone}`,
       tipo: p.type,
       operacion: has('venta') && has('alquiler') ? 'ambos' : (has('alquiler') ? 'alquiler' : 'venta'),
-      precioVenta: text(p.prices.venta),
-      precioAlquiler: text(p.prices.alquiler),
+      precioVenta: text(p.prices.venta).replace('.', ','),
+      precioAlquiler: text(p.prices.alquiler).replace('.', ','),
       metros: text(p.area).replace('.', ','),
       habitaciones: text(p.rooms),
       banos: text(p.baths),
@@ -46,7 +48,12 @@ export function propertyToForm(p) {
     images: (p.images ?? p.photos ?? [p.photo]).map((url) => ({ url, file: null })),
   };
 }
-const money = (value) => (value ? Number(value).toLocaleString('de-DE') : '');
+// Precio con puntos de miles y hasta dos decimales con coma: "350.000,50". Mientras se escribe se ve tal cual (ver editing).
+const money = (value) => {
+  if (!value) return '';
+  const [int, dec] = value.split(',');
+  return Number(int || 0).toLocaleString('de-DE') + (dec === undefined ? '' : `,${dec}`);
+};
 const priceKey = (op) => (op === 'venta' ? 'precioVenta' : 'precioAlquiler');
 
 // Validación rápida en el navegador.
@@ -56,7 +63,7 @@ function validate(form) {
   const metros = toNumber(form.metros);
   if (form.metros && (!metros || metros > METROS_MAX)) return 'Revisa los metros cuadrados (un número mayor que 0).';
   if (Number(form.habitaciones) > 50 || Number(form.banos) > 50) return 'Revisa la cantidad de habitaciones y baños.';
-  const missing = OPERATION_KEYS[form.operacion].find((op) => !Number(form[priceKey(op)]));
+  const missing = OPERATION_KEYS[form.operacion].find((op) => !toNumber(form[priceKey(op)]));
   if (missing) return `Escribe el ${PRICE_LABEL[missing].toLowerCase().replace(/ \(.*\)/, '')}.`;
   return '';
 }
@@ -75,7 +82,7 @@ function toPayload(form, images) {
     ubicacion: form.ubicacion.trim(),
     // Archivos nuevos por subir y URLs de fotos que ya existían.
     imagenes: images.map((img) => img.file ?? img.url),
-    modalidades: OPERATION_KEYS[form.operacion].map((op) => ({ tipo_operacion: op, precio: Number(form[priceKey(op)]) })),
+    modalidades: OPERATION_KEYS[form.operacion].map((op) => ({ tipo_operacion: op, precio: toNumber(form[priceKey(op)]) })),
   };
 }
 
@@ -83,6 +90,7 @@ function toPayload(form, images) {
 export default function PropertyForm({ initial, submitLabel = 'Registrar inmueble', onSubmit, onCancel }) {
   const [form, setForm] = useState(initial?.values ?? EMPTY);
   const [images, setImages] = useState(initial?.images ?? []); // { file, url }; file null = foto ya existente
+  const [editing, setEditing] = useState(''); // precio que se está escribiendo
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
   const [confirming, setConfirming] = useState(false);
@@ -195,10 +203,12 @@ export default function PropertyForm({ initial, submitLabel = 'Registrar inmuebl
             <input
               id={`property-${priceKey(op)}`}
               className="o-field__input"
-              inputMode="numeric"
+              inputMode="decimal"
               placeholder={op === 'venta' ? '100.000' : '500'}
-              value={money(form[priceKey(op)])}
-              onChange={(e) => set(priceKey(op), digits(e.target.value))}
+              value={editing === priceKey(op) ? form[priceKey(op)] : money(form[priceKey(op)])}
+              onChange={(e) => set(priceKey(op), priceText(e.target.value))}
+              onFocus={() => setEditing(priceKey(op))}
+              onBlur={() => setEditing('')}
             />
           </div>
         ))}
