@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import AsyncView from '../components/AsyncView';
 import Icon from '../components/Icon';
@@ -7,7 +7,7 @@ import useAsync from '../hooks/useAsync';
 import useConfirm from '../hooks/useConfirm';
 import { initials } from '../lib';
 import { changePassword } from '../../services/auth';
-import { getMyProfile, requestEmailChange, updateMyProfile } from '../../services/users';
+import { getMyProfile, removeMyPhoto, requestEmailChange, updateMyPhoto, updateMyProfile } from '../../services/users';
 import './ProfilePage.css';
 
 // Formularios y reglas de "Editar perfil" de atlantis-web, con el diseño del panel.
@@ -89,7 +89,59 @@ function useSubmit(validate, save, onDone) {
   return { error, saving, submit };
 }
 
+// Foto de perfil (asesores, administradores y CEO): se reduce en el navegador a un cuadrado pequeño y se guarda al elegirla.
+function PhotoCard({ userId, photo, onChange }) {
+  const input = useRef(null);
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState({ text: '', error: false });
+
+  async function run(action, success) {
+    setBusy(true);
+    setMessage({ text: '', error: false });
+    try {
+      onChange(await action());
+      setMessage({ text: success, error: false });
+    } catch (err) {
+      setMessage({ text: err.userMessage ?? 'No se pudo guardar la foto. Revisa tu conexión e intenta de nuevo.', error: true });
+    }
+    setBusy(false);
+  }
+
+  function handleFile(e) {
+    const file = e.target.files[0];
+    e.target.value = ''; // permite elegir de nuevo la misma imagen
+    if (file) run(() => updateMyPhoto(userId, file, photo), 'Tu foto se actualizó.');
+  }
+
+  return (
+    <section className="po-card" aria-labelledby="profile-photo-title">
+      <div className="po-card__head">
+        <h2 id="profile-photo-title" className="po-card__title pc-profile__title"><Icon name="image" size={17} /> Foto de perfil</h2>
+      </div>
+      <div className="pc-profile__photo">
+        {photo
+          ? <img className="pc-profile__photo-img" src={photo} alt="Tu foto de perfil" />
+          : <span className="pc-profile__photo-img pc-profile__photo-empty" aria-hidden="true"><Icon name="users" size={28} /></span>}
+        <div className="pc-profile__photo-actions">
+          <input ref={input} id="profile-photo" type="file" accept="image/*" className="pu-sr-only" onChange={handleFile} disabled={busy} />
+          <label htmlFor="profile-photo" className="po-btn po-btn--ghost" aria-disabled={busy}>
+            <Icon name="image" size={16} /> {busy ? 'Subiendo…' : (photo ? 'Cambiar foto' : 'Subir foto')}
+          </label>
+          {photo && (
+            <button type="button" className="po-btn po-btn--ghost" disabled={busy} onClick={() => run(async () => { await removeMyPhoto(userId, photo); return null; }, 'Se quitó tu foto.')}>
+              Quitar foto
+            </button>
+          )}
+        </div>
+      </div>
+      <p className="pc-profile__hint">Se ajusta sola a un cuadrado pequeño para que cargue rápido. Puedes elegir cualquier imagen JPG, PNG o WebP.</p>
+      {message.text && <p className={message.error ? 'po-error' : 'pc-profile__hint'} role={message.error ? 'alert' : 'status'}>{message.text}</p>}
+    </section>
+  );
+}
+
 function ProfileForms({ user, profile, onUserChange }) {
+  const [photo, setPhoto] = useState(profile.photo ?? null);
   const [current, setCurrent] = useState(profile); // datos guardados: la tarjeta de resumen los muestra
   const [data, setData] = useState({
     name: profile.name,
@@ -140,7 +192,9 @@ function ProfileForms({ user, profile, onUserChange }) {
       {notice && <p className="po-notice" role="status">{notice}</p>}
       <div className="pc-profile">
         <aside className="po-card po-kpi--hero pc-profile__summary">
-          <span className="pc-profile__avatar" aria-hidden="true">{initials(current.name)}</span>
+          {photo
+            ? <img className="pc-profile__avatar pc-profile__avatar--photo" src={photo} alt="" />
+            : <span className="pc-profile__avatar" aria-hidden="true">{initials(current.name)}</span>}
           <h2 className="pc-profile__name">{current.name}</h2>
           <p className="pc-profile__role">{ROLE_NAMES[user.role]}</p>
           <ul className="pc-profile__contact">
@@ -156,6 +210,7 @@ function ProfileForms({ user, profile, onUserChange }) {
         </aside>
 
         <div className="pc-profile__forms">
+          <PhotoCard userId={user.id} photo={photo} onChange={setPhoto} />
           <form className="po-card" onSubmit={(e) => dataSubmit.submit(e, data)} noValidate aria-labelledby="profile-data-title">
             <div className="po-card__head">
               <h2 id="profile-data-title" className="po-card__title pc-profile__title"><Icon name="users" size={17} /> Datos personales</h2>

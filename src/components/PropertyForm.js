@@ -263,7 +263,7 @@ export default function PropertyForm({ initial, submitLabel = 'Registrar inmuebl
               </label>
             </li>
           </ul>
-          <p className="o-form-card__hint">Arrastra las fotos aquí, pégalas con Ctrl+V o haz clic en Agregar fotos. La primera será la portada del inmueble.</p>
+          <p className="o-form-card__hint">Toca Agregar fotos para elegirlas de tu galería o cámara (en computador también puedes arrastrarlas o pegarlas con Ctrl+V). La primera será la portada del inmueble.</p>
         </div>
       </div>
 
