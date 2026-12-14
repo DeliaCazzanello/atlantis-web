@@ -8,8 +8,9 @@ import PropertyCard from '../components/PropertyCard';
 import SearchForm from '../components/SearchForm';
 import useAsync from '../hooks/useAsync';
 import { budgetLabels, preferenceLabels, recommendProperties } from '../lib';
+import { getFavoriteIds } from '../services/favorites';
 import { getPreferences } from '../services/preferences';
-import { getProperties, searchProperties } from '../services/properties';
+import { getProperties, getSimilarProperties, searchProperties } from '../services/properties';
 import { saveSearch } from '../services/searches';
 import './CatalogPage.css';
 
@@ -21,6 +22,23 @@ function PropertyGrid({ list }) {
     <div className="o-grid o-grid--4 o-grid--loose">
       {list.map((p) => <PropertyCard key={p.id} property={p} showContact linkTo={`/inmuebles/${p.id}`} />)}
     </div>
+  );
+}
+
+// Recomendación por comportamiento: lo que guardaron otros clientes que guardaron lo mismo que este cliente.
+// Es un extra: sin guardados, sin coincidencias o si falla, no se muestra.
+function SavedByOthers() {
+  const similar = useAsync(() => getFavoriteIds().then((ids) => getSimilarProperties(ids)), []);
+  if (!similar.data?.length) return null;
+  return (
+    <section className="o-container o-section">
+      <div className="o-heading">
+        <h2 className="o-title">Clientes como tú también guardaron</h2>
+        <Divider />
+        <p className="o-heading__lead">Basado en los inmuebles que guardaste y en lo que guardaron otros clientes</p>
+      </div>
+      <PropertyGrid list={similar.data} />
+    </section>
   );
 }
 
@@ -106,6 +124,8 @@ export default function CatalogPage({ user }) {
           </AsyncView>
         </section>
       )}
+
+      {user && <SavedByOthers />}
 
       <section className="o-container o-section">
         <div className="o-heading">

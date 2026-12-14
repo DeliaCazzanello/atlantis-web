@@ -25,7 +25,7 @@ jest.mock('./services/auth', () => ({
 jest.mock('./panel/services', () => ({
   ROLE_LABELS: { 1: 'Cliente', 2: 'Asesor', 3: 'Gestor', 4: 'CEO' },
   getUsers: jest.fn(), getAllProperties: jest.fn(), setPropertyActive: jest.fn(), updateProperty: jest.fn(),
-  registerClient: jest.fn(), searchClients: jest.fn(), getLocations: async () => [],
+  registerClient: jest.fn(), searchClients: jest.fn(), getLocations: async () => [], getComparables: async () => [],
   inviteUser: jest.fn(), changeRole: jest.fn(), deleteUser: jest.fn(), setUserActive: jest.fn(),
 }));
 jest.mock('./services/users', () => ({
@@ -33,6 +33,8 @@ jest.mock('./services/users', () => ({
 }));
 jest.mock('./services/preferences', () => ({ getPreferences: jest.fn(), savePreferences: jest.fn() }));
 
+// Lo que devuelve el filtrado colaborativo (inmuebles similares); vacío salvo que una prueba lo llene.
+const mockSimilar = { list: [] };
 // El catálogo real viene de Supabase; las pruebas usan los datos de prueba con la misma forma.
 jest.mock('./services/properties', () => {
   const { PROPERTIES } = require('./data/mock');
@@ -43,6 +45,7 @@ jest.mock('./services/properties', () => {
     searchProperties: async (filters) => filterProperties(PROPERTIES, filters),
     getAdvisorProfile: async () => ({ properties: PROPERTIES }),
     getZones: async () => ['Alta Vista', 'Terrazas del Caroní', 'Villa Bolivia'],
+    getSimilarProperties: async () => mockSimilar.list,
   };
 });
 jest.mock('./services/advisors', () => {
@@ -267,6 +270,28 @@ test('guardar preferencias abiertas desde Inmuebles regresa a Inmuebles con el a
   if (dialog) fireEvent.click(within(dialog).getByRole('button', { name: 'Guardar preferencias' }));
   expect(await screen.findByText('Tus preferencias se guardaron.')).toBeInTheDocument();
   expect(screen.getByRole('heading', { name: 'Recomendados para ti' })).toBeInTheDocument();
+});
+
+test('el detalle sugiere lo que guardaron otros clientes que guardaron este inmueble', async () => {
+  mockSimilar.list = PROPERTIES.slice(1, 3);
+  await renderAt(`/inmuebles/${PROPERTIES[0].id}`, { id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
+  const section = (await screen.findByRole('heading', { name: 'También te puede interesar' })).closest('section');
+  expect(within(section).getAllByRole('article')).toHaveLength(2);
+  mockSimilar.list = [];
+});
+
+test('sin coincidencias de otros clientes no aparece la sección de sugerencias', async () => {
+  await renderAt(`/inmuebles/${PROPERTIES[0].id}`, { id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
+  await screen.findByRole('heading', { name: /^.+ en .+ en (Venta|Alquiler)/ });
+  expect(screen.queryByRole('heading', { name: 'También te puede interesar' })).toBeNull();
+});
+
+test('el catálogo del cliente muestra "Clientes como tú también guardaron" cuando hay coincidencias', async () => {
+  mockSimilar.list = PROPERTIES.slice(1, 3);
+  await renderAt('/inmuebles', { id: 'u1', role: 'cliente', name: 'Jennifer Bloom' });
+  const section = (await screen.findByRole('heading', { name: 'Clientes como tú también guardaron' })).closest('section');
+  expect(within(section).getAllByRole('article')).toHaveLength(2);
+  mockSimilar.list = [];
 });
 
 test('la zona es un buscador: sugiere las registradas y corrige tildes y mayúsculas al salir', async () => {

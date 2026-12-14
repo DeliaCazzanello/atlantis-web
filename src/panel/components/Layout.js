@@ -35,7 +35,9 @@ export default function Layout({ user, onLogout }) {
         <header className="pc-topbar">
           <p className="pc-topbar__hello">Hola, <strong>{user.name.split(' ')[0]}</strong> 👋</p>
           <Link className="pc-topbar__user" to="/gestor/perfil" aria-label={`Editar perfil de ${user.name}`}>
-            <span className="pc-topbar__avatar" aria-hidden="true">{initials(user.name)}</span>
+            {user.photo
+              ? <img className="pc-topbar__avatar pc-topbar__avatar--photo" src={user.photo} alt="" />
+              : <span className="pc-topbar__avatar" aria-hidden="true">{initials(user.name)}</span>}
             <span className="pc-topbar__meta">
               <strong>{user.name}</strong>
               <span>{ROLE_NAMES[user.role]}</span>

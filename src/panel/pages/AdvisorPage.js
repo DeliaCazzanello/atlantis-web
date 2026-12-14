@@ -5,7 +5,7 @@ import Icon from '../components/Icon';
 import PropertyCard from '../components/PropertyCard';
 import useAsync from '../hooks/useAsync';
 import usePropertyActions from '../hooks/usePropertyActions';
-import { initials } from '../lib';
+import { initials, isCaptador, captadorName } from '../lib';
 import { getAllProperties, getUsers, ROLE_LABELS } from '../services';
 import './ProfilePage.css';
 import './PropertiesPage.css';
@@ -16,7 +16,7 @@ export default function AdvisorPage() {
   const navigate = useNavigate();
   const [version, setVersion] = useState(0);
   const state = useAsync(() => Promise.all([getUsers(), getAllProperties(id)]), [id, version]);
-  const advisors = (state.data?.[0] ?? []).filter((u) => u.rol === 2 && u.activo).map((u) => [u.id, u.nombre]);
+  const advisors = (state.data?.[0] ?? []).filter((u) => isCaptador(u) && u.activo).map((u) => [u.id, captadorName(u)]);
   const actions = usePropertyActions(() => setVersion((v) => v + 1), advisors);
 
   return (

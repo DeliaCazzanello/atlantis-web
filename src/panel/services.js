@@ -84,7 +84,7 @@ export async function getLocations() {
 // Registra al propietario como ficha de cliente (función registrar_cliente de la base); si el correo ya existe, no lo duplica.
 export async function registerClient({ nombre, correo, telefono }) {
   const { data, error } = await supabase
-    .rpc('registrar_cliente', { p_nombre: nombre.trim(), p_correo: correo.trim().toLowerCase(), p_telefono: telefono?.trim() ?? '' })
+    .rpc('registrar_cliente', { p_nombre: nombre.trim(), p_correo: (correo ?? '').trim().toLowerCase(), p_telefono: telefono?.trim() ?? '' })
     .single();
   check(error);
   const { ya_existia: yaExistia, ...cliente } = data;
@@ -146,4 +146,14 @@ export async function updateProperty(advisorId, property, { fotos, modalidades, 
     if (removeError) throw removeError;
   }
   await removePhotos(property.imagenes.filter((url) => !imagenes.includes(url)));
+}
+
+// Datos mínimos (sin propietario) de los inmuebles visibles, para estimar el precio de mercado.
+export async function getComparables() {
+  const { data, error } = await supabase
+    .from('inmueble')
+    .select('id, tipo, ubicacion, metros_cuadrados, inmueble_modalidad(tipo_operacion, precio)')
+    .eq('activo', true);
+  check(error);
+  return data;
 }

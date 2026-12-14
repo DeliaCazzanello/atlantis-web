@@ -55,6 +55,19 @@ export async function searchProperties(filters) {
   return filterProperties(await fetchProperties(), filters);
 }
 
+// Filtrado colaborativo: inmuebles que guardaron los clientes que también guardaron los de partida (ver
+// supabase/migrations/20261213120000_inmuebles_similares.sql). ids: uno (detalle) o todos los guardados del cliente.
+// La función ya viene ordenada por similitud; aquí solo se descartan los que ya no están disponibles.
+export async function getSimilarProperties(ids, limit = 4) {
+  if (!ids.length) return [];
+  const { data, error } = await supabase.rpc('inmuebles_similares', { p_ids: ids.map(Number), p_limite: limit * 2 });
+  if (error) throw error;
+  if (!data.length) return [];
+  const rank = new Map(data.map((r, i) => [String(r.id_inmueble), i]));
+  const found = await fetchProperties({ ids: data.map((r) => r.id_inmueble) });
+  return found.sort((a, b) => rank.get(a.id) - rank.get(b.id)).slice(0, limit);
+}
+
 export async function getAdvisorProfile(advisorId) {
   return { properties: await fetchProperties({ advisorId }) };
 }

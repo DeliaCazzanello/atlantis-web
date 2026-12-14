@@ -2,12 +2,27 @@ import { Link, useLocation, useParams } from 'react-router-dom';
 import AsyncView from '../components/AsyncView';
 import Gallery from '../components/Gallery';
 import PageNav from '../components/PageNav';
-import { OPERATIONS } from '../components/PropertyCard';
+import PropertyCard, { OPERATIONS } from '../components/PropertyCard';
 import useAsync from '../hooks/useAsync';
 import { useFavorites } from '../hooks/useFavorites';
 import { formatPrice } from '../lib';
-import { getProperty } from '../services/properties';
+import { getProperty, getSimilarProperties } from '../services/properties';
 import './PropertyPage.css';
+
+// "Clientes que guardaron este inmueble también guardaron…": es un extra, si falla o no hay datos no se muestra.
+function Related({ id }) {
+  const similar = useAsync(() => getSimilarProperties([id]), [id]);
+  if (!similar.data?.length) return null;
+  return (
+    <section className="c-property-page__related" aria-labelledby="related-title">
+      <h2 id="related-title" className="c-property-page__subtitle">También te puede interesar</h2>
+      <p className="o-muted">Clientes que guardaron este inmueble también guardaron:</p>
+      <div className="o-grid o-grid--4 o-grid--loose">
+        {similar.data.map((s) => <PropertyCard key={s.id} property={s} showContact linkTo={`/inmuebles/${s.id}`} />)}
+      </div>
+    </section>
+  );
+}
 
 function PropertyDetail({ property: p, clientView }) {
   const { enabled, has, toggle } = useFavorites();
@@ -76,6 +91,7 @@ function PropertyDetail({ property: p, clientView }) {
         <h2 className="c-property-page__subtitle">Descripción</h2>
         <p className="c-property-page__text">{p.description}</p>
       </section>
+      {clientView && <Related id={p.id} />}
     </>
   );
 }
