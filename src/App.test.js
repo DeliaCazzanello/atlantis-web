@@ -154,11 +154,11 @@ test('el gestor ve el dashboard con sus cifras y no entra al módulo del asesor'
   getUsers.mockResolvedValue(TEAM);
   getAllProperties.mockResolvedValue([HOUSE]);
   await renderAt('/gestor', { id: 'u2', role: 'gestor', name: 'Gina Gestora' });
-  expect(await screen.findByText('Total usuarios')).toBeInTheDocument();
+  expect(await screen.findByText('Equipo activo')).toBeInTheDocument();
   expect(within(screen.getAllByRole('article')[1]).getByText('1')).toBeInTheDocument(); // Asesores activos
   cleanup();
   await renderAt('/prospectos', { id: 'u2', role: 'gestor', name: 'Gina Gestora' });
-  expect(await screen.findByText('Total usuarios')).toBeInTheDocument();
+  expect(await screen.findByText('Equipo activo')).toBeInTheDocument();
 });
 
 test('el gestor consulta los perfiles pero no puede agregar ni modificar', async () => {
@@ -769,7 +769,7 @@ test('quien llega desde el correo de invitación crea su contraseña y entra a s
   fireEvent.change(await screen.findByLabelText('Contraseña'), { target: { value: 'secreta1' } });
   fireEvent.change(screen.getByLabelText('Repite la contraseña'), { target: { value: 'secreta1' } });
   fireEvent.click(screen.getByRole('button', { name: 'Guardar y entrar' }));
-  expect(await screen.findByText('Total usuarios')).toBeInTheDocument();
+  expect(await screen.findByText('Equipo activo')).toBeInTheDocument();
   expect(setPassword).toHaveBeenCalledWith('secreta1');
 });
 

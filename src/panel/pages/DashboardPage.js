@@ -21,6 +21,7 @@ export default function DashboardPage() {
       <AsyncView state={state}>
         {([users, properties]) => {
           const active = users.filter((u) => u.activo);
+          const team = active.filter((u) => u.rol !== 1); // usuario también guarda clientes y propietarios (con o sin cuenta): no son del equipo
           const published = properties.filter((p) => p.activo !== false);
           return (
             <div className="po-stack">
@@ -28,9 +29,11 @@ export default function DashboardPage() {
                 <article className="po-card po-kpi">
                   <span className="po-kpi__icon"><Icon name="users" size={22} /></span>
                   <div>
-                    <p className="po-kpi__label">Total usuarios</p>
-                    <p className="po-kpi__value">{users.length}</p>
-                    <p className="po-kpi__hint"><strong>{active.length}</strong> activos</p>
+                    <p className="po-kpi__label">Equipo activo</p>
+                    <p className="po-kpi__value">{team.length}</p>
+                    <p className="po-kpi__hint">
+                      <strong>{team.filter((u) => u.rol === 2).length}</strong> asesores · <strong>{team.filter((u) => u.rol === 3).length}</strong> administradores · <strong>{team.filter((u) => u.rol === 4).length}</strong> CEO
+                    </p>
                   </div>
                 </article>
                 <article className="po-card po-kpi">
